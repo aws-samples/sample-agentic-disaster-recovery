@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Active Workflows — DR Control Panel{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <h1>Active Workflows</h1>
+    <p style="color: var(--color-text-muted); margin-bottom: 1.5rem;">
+        {{ active_workflows | length }} workflow{{ 's' if active_workflows | length > 1 else '' }} currently in progress.
+    </p>
+
+    <div class="active-workflows-grid">
+        {% for item in active_workflows %}
+        <a href="/workflows/{{ item.execution.execution_id }}" class="card active-workflow-card" style="text-decoration: none; color: inherit; display: block; margin-bottom: 1rem;">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 class="card-title" style="margin: 0;">{{ item.app.app_id }}</h2>
+                <span class="badge badge-warn">
+                    {% if item.execution.status == 'awaiting_approval' %}Awaiting Approval
+                    {% elif item.execution.status == 'running' %}Running
+                    {% else %}{{ item.execution.status | replace('_', ' ') | title }}
+                    {% endif %}
+                </span>
+            </div>
+            <div style="padding: 0.75rem 0; font-size: 0.875rem; color: var(--color-text-muted);">
+                <span><strong>Scenario:</strong> {{ item.execution.scenario | replace('_', ' ') | title }}</span>
+                <span style="margin-left: 1.5rem;"><strong>Region:</strong> {{ item.app.dr_region }}</span>
+                {% if item.execution.started_at %}
+                <span style="margin-left: 1.5rem;"><strong>Started:</strong> {{ item.execution.started_at[:19] | replace('T', ' ') }} UTC</span>
+                {% endif %}
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

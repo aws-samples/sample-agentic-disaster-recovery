@@ -1,0 +1,68 @@
+<!-- Validation Report Fragment — loaded via HTMX when validation step completes -->
+<div id="validation-report" class="report-section">
+    <h3>Post-Deployment Validation Report</h3>
+
+    <!-- Overall status badge -->
+    <div class="report-status-badge status-{{ report.status | lower }}">
+        {% if report.status == "PASS" %}
+            <span class="status-icon">&#10003;</span>
+        {% else %}
+            <span class="status-icon">&#10007;</span>
+        {% endif %}
+        <span class="status-label">{{ report.status }}</span>
+    </div>
+
+    <!-- Report metadata -->
+    <div class="report-meta">
+        <span><strong>Application:</strong> {{ report.app_id }}</span>
+        <span><strong>Timestamp:</strong> {{ report.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC') }}</span>
+    </div>
+
+    <!-- Summary counts -->
+    <div class="report-summary-counts">
+        <span class="count-badge count-pass">{{ pass_count }} Passed</span>
+        <span class="count-badge count-fail">{{ fail_count }} Failed</span>
+    </div>
+
+    <!-- Checks grouped by category -->
+    {% set category_labels = {
+        "resource_verification": "Resource Verification",
+        "health_check": "Health Checks",
+        "database_integrity": "Database Integrity",
+        "dns_propagation": "DNS Propagation"
+    } %}
+
+    {% for category, checks in categories.items() %}
+    <div class="validation-category">
+        <h4 class="validation-category-title">{{ category_labels.get(category, category | replace("_", " ") | title) }}</h4>
+
+        <table class="report-checks-table" role="table" aria-label="{{ category_labels.get(category, category) }} checks">
+            <thead>
+                <tr>
+                    <th scope="col">Check</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Detail</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for check in checks %}
+                <tr class="check-row check-{{ check.status | lower }}">
+                    <td>{{ check.name }}</td>
+                    <td>
+                        <span class="status-badge status-{{ check.status | lower }}" aria-label="{{ check.status }}">
+                            {{ check.status }}
+                        </span>
+                    </td>
+                    <td>{{ check.detail }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+
+    <!-- Summary text -->
+    <div class="report-summary">
+        <p><strong>Summary:</strong> {{ report.summary }}</p>
+    </div>
+</div>

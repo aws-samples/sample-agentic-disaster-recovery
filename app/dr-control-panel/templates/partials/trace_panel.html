@@ -1,0 +1,95 @@
+<!-- Trace Panel Fragment — loaded via HTMX for agent execution traces -->
+<div id="trace-panel" class="trace-section">
+    <h3>Agent Execution Traces</h3>
+
+    <!-- Agent tabs -->
+    <div class="trace-tabs" role="tablist" aria-label="Agent trace groups">
+        {% for group in trace_groups %}
+        <button
+            class="trace-tab {% if loop.first %}active{% endif %}"
+            role="tab"
+            aria-selected="{% if loop.first %}true{% else %}false{% endif %}"
+            aria-controls="trace-group-{{ group.agent }}"
+            data-agent="{{ group.agent }}"
+            onclick="switchTraceTab(this, '{{ group.agent }}')"
+        >
+            <span class="agent-badge agent-{{ group.agent }}">{{ group.agent | title }}</span>
+            <span class="trace-count">({{ group.entries | length }})</span>
+        </button>
+        {% endfor %}
+    </div>
+
+    <!-- Trace entries per agent -->
+    {% for group in trace_groups %}
+    <div
+        id="trace-group-{{ group.agent }}"
+        class="trace-group {% if loop.first %}active{% endif %}"
+        role="tabpanel"
+        aria-labelledby="tab-{{ group.agent }}"
+        {% if not loop.first %}hidden{% endif %}
+    >
+        <table class="trace-table" role="table" aria-label="{{ group.agent }} agent traces">
+            <thead>
+                <tr>
+                    <th scope="col">Tool</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Duration</th>
+                    <th scope="col">Timestamp</th>
+                    <th scope="col">Detail</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in group.entries %}
+                <tr
+                    class="trace-row trace-{{ entry.status }}"
+                    hx-get="/traces/{{ workflow_id }}/{{ entry.trace_id }}"
+                    hx-target="#trace-detail"
+                    hx-swap="innerHTML"
+                    role="button"
+                    tabindex="0"
+                    aria-label="View detail for {{ entry.tool_name }}"
+                    style="cursor: pointer;"
+                >
+                    <td>{{ entry.tool_name }}</td>
+                    <td>
+                        <span class="status-badge status-{{ entry.status }}" aria-label="{{ entry.status }}">
+                            {{ entry.status }}
+                        </span>
+                    </td>
+                    <td>{{ entry.duration_ms }}ms</td>
+                    <td>{{ entry.timestamp.strftime('%H:%M:%S') }}</td>
+                    <td>
+                        <span class="trace-detail-btn" aria-hidden="true">View</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+
+    <!-- Trace detail panel (populated via HTMX on click) -->
+    <div id="trace-detail" class="trace-detail-panel"></div>
+</div>
+
+<script>
+function switchTraceTab(btn, agent) {
+    // Deactivate all tabs and panels
+    document.querySelectorAll('.trace-tab').forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+    });
+    document.querySelectorAll('.trace-group').forEach(g => {
+        g.classList.remove('active');
+        g.hidden = true;
+    });
+    // Activate selected
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    const panel = document.getElementById('trace-group-' + agent);
+    if (panel) {
+        panel.classList.add('active');
+        panel.hidden = false;
+    }
+}
+</script>

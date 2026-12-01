@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}DR Report — {{ workflow_id }} — DR Control Panel{% endblock %}
+
+{% block content %}
+<section class="report-download-section">
+    <div class="workflow-header">
+        <div class="workflow-header-top">
+            <h1>Post-DR Report</h1>
+            <span class="badge badge-{{ 'pass' if status == 'completed' else 'fail' if status == 'failed' else 'warn' }}">
+                {{ status | upper }}
+            </span>
+        </div>
+        <div class="workflow-meta">
+            <span><strong>Workflow ID:</strong> {{ workflow_id }}</span>
+            {% if app_id %}
+            <span><strong>Application:</strong> {{ app_id }}</span>
+            {% endif %}
+            {% if workflow_type %}
+            <span><strong>Type:</strong> {{ workflow_type | capitalize }}</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 1.5rem;">
+        <div class="card-header">
+            <h2 class="card-title">📄 Generate DR Report</h2>
+        </div>
+        <div class="report-download-content">
+            <p>
+                Generate a comprehensive Markdown report for this DR workflow.
+                The report includes the full execution timeline, approval decisions,
+                readiness and validation summaries.
+            </p>
+
+            {% if status in ('completed', 'failed') %}
+            <div id="report-actions" style="margin-top: 1.5rem;">
+                <a href="/reports/dr/{{ workflow_id }}/generate"
+                   class="btn btn-primary"
+                   download="dr-report-{{ workflow_id }}.md">
+                    ⬇️ Download DR Report
+                </a>
+            </div>
+
+            <div class="report-info" style="margin-top: 1rem;">
+                <p style="color: var(--color-text-muted); font-size: 0.8125rem;">
+                    The report will be downloaded as <code>dr-report-{{ workflow_id }}.md</code>
+                </p>
+            </div>
+            {% else %}
+            <div class="report-unavailable" style="margin-top: 1.5rem;">
+                <p style="color: var(--color-warn); font-weight: 500;">
+                    ⚠️ Report generation is only available for completed or failed workflows.
+                </p>
+                <p style="color: var(--color-text-muted); font-size: 0.8125rem;">
+                    The workflow is currently <strong>{{ status }}</strong>.
+                    Please wait until the workflow finishes before generating the report.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="margin-top: 1.5rem;">
+        <a href="/workflows/{{ workflow_id }}" class="btn btn-outline">
+            ← Back to Workflow
+        </a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,128 @@
+<!-- Onboarding success partial — replaces the entire form area after successful registration -->
+<div class="onboarding-success-view" role="status" aria-live="polite">
+    <div class="success-card">
+        <div class="success-icon-large" aria-hidden="true">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="24" fill="#dcfce7"/>
+                <path d="M15 24l6 6 12-12" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <h2 class="success-card-title">Application Registered</h2>
+        <p class="success-card-message">
+            <strong>{{ app_id }}</strong> has been successfully onboarded to the DR Application Registry.
+            It is now available for disaster recovery workflow management.
+        </p>
+
+        <div class="success-details">
+            <div class="success-detail-row">
+                <span class="success-detail-label">Application ID</span>
+                <span class="success-detail-value">{{ app_id }}</span>
+            </div>
+            <div class="success-detail-row">
+                <span class="success-detail-label">Status</span>
+                <span class="badge badge-pass">Primary Active</span>
+            </div>
+        </div>
+
+        <div class="success-actions">
+            <a href="/active" class="btn btn-primary">
+                Go to Active Workflows
+            </a>
+            <a href="/onboarding" class="btn btn-outline">
+                Onboard Another Application
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .onboarding-success-view {
+        display: flex;
+        justify-content: center;
+        padding: 2rem 0;
+    }
+
+    .success-card {
+        text-align: center;
+        max-width: 480px;
+        width: 100%;
+    }
+
+    .success-icon-large {
+        margin-bottom: 1.25rem;
+    }
+
+    .success-card-title {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #166534;
+    }
+
+    .success-card-message {
+        margin: 0 0 1.5rem 0;
+        font-size: 0.9375rem;
+        color: var(--color-text-muted);
+        line-height: 1.6;
+    }
+
+    .success-details {
+        background-color: var(--color-bg);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        text-align: left;
+    }
+
+    .success-detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+    }
+
+    .success-detail-row + .success-detail-row {
+        border-top: 1px solid var(--color-border);
+    }
+
+    .success-detail-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--color-text-muted);
+    }
+
+    .success-detail-value {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--color-text);
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    }
+
+    .success-actions {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+</style>
+
+<!-- OOB swap: update the dashboard application dropdown with the new app auto-selected -->
+<select
+    id="app-select"
+    name="app_id"
+    class="form-select"
+    hx-get="/app/{value}/metadata"
+    hx-target="#app-metadata"
+    hx-trigger="change"
+    hx-swap="innerHTML"
+    hx-swap-oob="innerHTML:#app-select"
+    aria-label="Select an application to manage"
+>
+    <option value="">— Choose an application —</option>
+    {% for app in applications %}
+    <option value="{{ app.app_id }}" {% if app.app_id == app_id %}selected{% endif %}>
+        {{ app.app_id }}
+    </option>
+    {% endfor %}
+</select>

@@ -1,0 +1,31 @@
+<!-- Trace Detail Fragment — loaded via HTMX when a trace entry is clicked -->
+<div class="trace-detail-content">
+    <h4>Trace Detail: {{ trace_entry.tool_name }}</h4>
+
+    <div class="trace-detail-meta">
+        <span><strong>Trace ID:</strong> {{ trace_entry.trace_id }}</span>
+        <span><strong>Agent:</strong> <span class="agent-badge agent-{{ trace_entry.agent }}">{{ trace_entry.agent | title }}</span></span>
+        <span><strong>Status:</strong>
+            <span class="status-badge status-{{ trace_entry.status }}">{{ trace_entry.status }}</span>
+        </span>
+        <span><strong>Duration:</strong> {{ trace_entry.duration_ms }}ms</span>
+        <span><strong>Timestamp:</strong> {{ trace_entry.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC') }}</span>
+    </div>
+
+    <div class="trace-detail-section">
+        <h5>Input Parameters</h5>
+        <pre class="trace-json"><code>{{ trace_entry.input_params | tojson(indent=2) }}</code></pre>
+    </div>
+
+    {% if trace_entry.output_result is not none %}
+    <div class="trace-detail-section">
+        <h5>Output Result</h5>
+        <pre class="trace-json"><code>{{ trace_entry.output_result | tojson(indent=2) }}</code></pre>
+    </div>
+    {% else %}
+    <div class="trace-detail-section">
+        <h5>Output Result</h5>
+        <p class="info-text">No output available (tool may still be executing or encountered an error).</p>
+    </div>
+    {% endif %}
+</div>

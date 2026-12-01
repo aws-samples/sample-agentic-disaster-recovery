@@ -1,0 +1,64 @@
+<!-- Workflow Progress Timeline Partial — renders tasks from dr_tasks table -->
+<div class="step-timeline" role="list" aria-label="Execution tasks">
+    {% for task in workflow.steps %}
+    <div class="step-item" role="listitem">
+        <div class="step-dot {{ task.status | replace('awaiting_approval', 'awaiting-approval') | replace('not_started', 'pending') | replace('running_external', 'in-progress') | replace('running', 'in-progress') }}"
+             aria-label="{{ task.display_name }}: {{ task.status }}"></div>
+        <div class="step-content">
+            <div class="step-name">
+                {{ task.display_name }}
+                <span class="agent-badge agent-badge-{{ task.agent }}">{{ task.agent }}</span>
+                {% if task.status == 'failed' %}
+                <span class="indicator-escalated">⚠ Failed</span>
+                {% endif %}
+                {% if task.status == 'awaiting_approval' %}
+                <span class="indicator-manual">🛑 Awaiting Approval</span>
+                {% endif %}
+            </div>
+            <div class="step-meta">
+                <span class="badge badge-{{ 'pass' if task.status == 'done' else 'fail' if task.status == 'failed' else 'warn' if task.status in ('running', 'running_external', 'awaiting_approval') else '' }}">
+                    {% if task.status == 'not_started' %}Pending
+                    {% elif task.status == 'running' %}In Progress
+                    {% elif task.status == 'running_external' %}Running (External)
+                    {% elif task.status == 'done' %}Completed
+                    {% elif task.status == 'failed' %}Failed
+                    {% elif task.status == 'skipped' %}Skipped
+                    {% elif task.status == 'awaiting_approval' %}Awaiting Approval
+                    {% else %}{{ task.status | replace('_', ' ') | title }}
+                    {% endif %}
+                </span>
+                {% if task.started_at %}
+                <span>Started: {{ task.started_at[:19] | replace('T', ' ') }}</span>
+                {% endif %}
+                {% if task.ended_at %}
+                <span>Completed: {{ task.ended_at[:19] | replace('T', ' ') }}</span>
+                {% endif %}
+                {% if task.duration_seconds %}
+                <span class="step-elapsed">
+                    {{ (task.duration_seconds | int // 60) }}m {{ (task.duration_seconds | int % 60) }}s
+                </span>
+                {% elif task.status in ('running', 'running_external', 'awaiting_approval') %}
+                <span class="step-elapsed">In progress…</span>
+                {% endif %}
+            </div>
+            {% if task.stage %}
+            <div style="margin-top: 0.25rem; font-size: 0.75rem; color: var(--color-text-muted);">
+                Stage: {{ task.stage }} · Task #{{ task.sno }}
+            </div>
+            {% endif %}
+            {% if task.error %}
+            <div class="error-message" style="margin-top: 0.5rem;">
+                <strong>Error:</strong> {{ task.error.get('message', task.error | string) if task.error is mapping else task.error }}
+            </div>
+            {% endif %}
+            {% if task.comments %}
+            <div style="margin-top: 0.25rem; font-size: 0.75rem; color: var(--color-text-muted);">
+                {% for comment in task.comments[-2:] %}
+                <p>💬 {{ comment.get('author', 'system') }}: {{ comment.get('text', '') }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>

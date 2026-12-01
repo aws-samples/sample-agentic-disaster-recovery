@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{{ error.message }} — DR Control Panel{% endblock %}
+
+{% block content %}
+<div class="error-page error-{{ status_code }}-page">
+    <div class="error-page-icon">
+        {% if status_code == 403 %}🔒{% elif status_code == 404 %}🔍{% elif status_code == 502 or status_code == 503 %}🔌{% elif status_code == 504 %}⏱️{% else %}⚠️{% endif %}
+    </div>
+    <h1 class="error-page-title">{{ error.message }}</h1>
+    {% if error.detail %}
+    <p class="error-page-detail">{{ error.detail }}</p>
+    {% endif %}
+    <div class="error-page-suggestion">
+        <span class="error-page-suggestion-icon" aria-hidden="true">💡</span>
+        <span>{{ error.suggested_action }}</span>
+    </div>
+    {% if error.retry_after %}
+    <p class="error-page-retry-info">
+        You can retry in {{ error.retry_after }} seconds.
+    </p>
+    {% endif %}
+    <div class="error-page-actions">
+        <a href="/" class="btn btn-primary">Return to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

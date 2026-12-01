@@ -1,0 +1,30 @@
+{
+  "envelope_version": "1",
+  "action": "generate_mrdr_terraform",
+  "params": {
+    "app_id": "example-app",
+    "tf_organization": "agentic-dr",
+    "tf_workspace": "example-app-prod",
+    "dr_region": "eu-west-1",
+    "mrdr_template_hints": {
+      "stop_primary_ec2s": true,
+      "snapshot_target": "latest"
+    }
+  },
+  "context": {
+    "execution_id": "exec-2026-05-08-0001",
+    "task_key": "MRDR#7",
+    "correlation_id": "corr-a1b2c3d4",
+    "attempt": 1
+  },
+  "flags": {
+    "dry_run": false,
+    "infra_writes_enabled": true
+  },
+  "approved_token": null,
+  "trace": {
+    "trace_id": "0af7651916cd43dd8448eb211c80319c",
+    "parent_span_id": "b7ad6b7169203331"
+  },
+  "prompt": "Generate the MRDR Terraform resources for the example-app in eu-west-1. The coordinator has classified this task as requiring PR creation + plan validation. Use the git_operation and call_tf_cloud_api MCP tools. Reject the plan if it would modify any primary-region resource."
+}

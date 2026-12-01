@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DR Control Panel{% endblock %}</title>
+
+    <!-- HTMX core (self-hosted) -->
+    <script src="/static/js/htmx.min.js"></script>
+    <!-- HTMX SSE extension -->
+    <script src="/static/js/htmx-ext-sse.js"></script>
+    <!-- HTMX response-targets extension -->
+    <script src="/static/js/htmx-ext-response-targets.js"></script>
+
+    <!-- Application styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    {% block head_extra %}{% endblock %}
+</head>
+<body hx-ext="response-targets" hx-request='{"timeout": 30000}'>
+    <!-- Navigation -->
+    <header class="nav-header">
+        <nav class="nav-container" aria-label="Main navigation">
+            <div class="nav-brand">
+                <a href="/" class="nav-brand-link">DR Control Panel</a>
+            </div>
+            {% if user %}
+            <ul class="nav-links" role="menubar">
+                <li role="none"><a href="/active" role="menuitem" class="nav-link">Active</a></li>
+                <li role="none"><a href="/history" role="menuitem" class="nav-link">History</a></li>
+                <li role="none"><a href="/onboarding" role="menuitem" class="nav-link">Onboard</a></li>
+            </ul>
+            {% endif %}
+            <!-- Auth actions -->
+            <div class="nav-auth">
+                {% if user %}
+                <span class="nav-user">{{ user.email }}</span>
+                <a href="/auth/logout" class="nav-link">Logout</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <!-- Offline banner (shown when browser loses network connectivity) -->
+    <div id="offline-banner" class="offline-banner" role="alert" aria-hidden="true" aria-live="assertive">
+        <span class="offline-banner-icon" aria-hidden="true">&#9888;</span>
+        <span class="offline-banner-text">You are offline. Actions will be queued.</span>
+    </div>
+
+    <!-- Main content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>&copy; DR Control Panel &mdash; Disaster Recovery Management</p>
+    </footer>
+
+    <!-- SSE reconnection handler -->
+    <script src="/static/js/sse-handler.js"></script>
+
+    <!-- CSRF: Configure HTMX to send the CSRF token on every request -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.body.addEventListener('htmx:configRequest', function(evt) {
+            var csrfToken = document.cookie.split('; ')
+                .find(function(row) { return row.startsWith('csrf_token='); });
+            if (csrfToken) {
+                evt.detail.headers['X-CSRF-Token'] = csrfToken.split('=')[1];
+            }
+        });
+    });
+    </script>
+
+    {% block scripts_extra %}{% endblock %}
+</body>
+</html>

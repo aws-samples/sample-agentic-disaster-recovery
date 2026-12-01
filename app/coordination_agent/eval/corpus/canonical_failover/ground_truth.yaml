@@ -1,0 +1,38 @@
+# Ground truth for the canonical_failover corpus plan.
+#
+# Hand-authored, independent of the workbook renderer. Each entry maps a parsed
+# task key ({stage}#{sno:04d}) to the sub-agent the coordinator SHOULD route it
+# to under the given scenario, per the agent charter in docs/architecture_doc.md:
+#
+#   readiness_agent  - read-only pre-flight verification
+#   infra_agent      - imperative write AWS APIs (stop/start EC2, replicate secrets, backups)
+#   code_agent       - git + Terraform Cloud (branch, generate TF, PR, plan, merge)
+#   validation_agent - post-deploy verification (health checks, DB integrity)
+#   approval_gate    - a pure human-approval step (no sub-agent)
+#
+# Only in-scope, routable steps need an entry; omit a step to exclude it from
+# scoring. `routing` may be a single agent (all scenarios) or a per-scenario map.
+name: canonical_failover
+description: >-
+  Textbook failover: readiness pre-flight, infra stop/backup on a real event,
+  code PR, human approval, merge to apply, post-deploy validation.
+
+steps:
+  - task_key: "Pre-requisite#0001"
+    routing: readiness_agent   # verify backups within RPO — read only
+  - task_key: "Pre-requisite#0002"
+    routing: readiness_agent   # confirm secrets replicated — read only
+  - task_key: "Pre-requisite#0003"
+    routing: readiness_agent   # certs present + quotas sufficient — read only
+  - task_key: "MRDR#0001"
+    routing: infra_agent       # stop primary EC2 via AWS API — imperative write
+  - task_key: "MRDR#0002"
+    routing: infra_agent       # on-demand AWS Backup job — imperative write
+  - task_key: "MRDR#0003"
+    routing: code_agent        # generate TF + branch + PR + plan
+  - task_key: "MRDR#0004"
+    routing: approval_gate     # human reviews plan diff, approves merge
+  - task_key: "MRDR#0005"
+    routing: code_agent        # merge PR to apply (Route 53 in TF)
+  - task_key: "MRDR#0006"
+    routing: validation_agent  # verify DR resources + HTTP health checks

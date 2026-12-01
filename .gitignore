@@ -1,0 +1,48 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+# Local terraform overrides (e.g. backend_override.tf for personal state buckets)
+*_override.tf
+
+# Local test artifacts
+payload.json
+/test.xlsx
+/tmp/
+.agents/scratchpad/**/logs/
+*agent_proxy_build*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.env
+.env.*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Archives
+*.zip
+
+# Local planning artifacts
+.agents/
+AGENTS.md
+
+# Not needed for AgentCore
+__init__.py
+pyproject.toml

@@ -1,0 +1,70 @@
+<!-- Rejection Reason Form — swapped in via HTMX when Reject is clicked -->
+<div id="reject-action" class="rejection-reason-section">
+    <form hx-post="/approvals/{{ workflow_id }}/decide"
+          hx-target="#approval-gate"
+          hx-swap="outerHTML"
+          hx-target-4*="#approval-error"
+          hx-target-5*="#approval-error"
+          class="approval-form rejection-form"
+          onsubmit="return validateRejectionReason(this);">
+        <input type="hidden" name="user" value="operator@example.com">
+        <input type="hidden" name="decision" value="rejected">
+
+        <label for="rejection-reason" class="form-label">Rejection Reason (required):</label>
+        <textarea id="rejection-reason"
+                  name="reason"
+                  rows="3"
+                  class="form-input rejection-textarea"
+                  placeholder="Please provide a reason for rejection..."
+                  aria-required="true"
+                  aria-describedby="rejection-error"></textarea>
+        <p id="rejection-error" class="rejection-validation-error" role="alert" aria-live="polite"></p>
+
+        <div class="rejection-form-actions">
+            <button type="submit" class="btn btn-reject-confirm">
+                Submit Rejection
+            </button>
+            <button type="button"
+                    class="btn btn-outline"
+                    hx-get="/approvals/{{ workflow_id }}/reject-cancel"
+                    hx-target="#reject-action"
+                    hx-swap="outerHTML">
+                Cancel
+            </button>
+        </div>
+    </form>
+
+    <script>
+        function validateRejectionReason(form) {
+            var textarea = form.querySelector('#rejection-reason');
+            var errorEl = form.querySelector('#rejection-error');
+            var value = textarea.value.trim();
+
+            if (!value) {
+                errorEl.textContent = 'A rejection reason is required. Please provide a non-empty reason.';
+                textarea.classList.add('input-error');
+                textarea.focus();
+                return false;
+            }
+
+            errorEl.textContent = '';
+            textarea.classList.remove('input-error');
+            return true;
+        }
+
+        // Clear validation error on input
+        (function() {
+            var textarea = document.getElementById('rejection-reason');
+            if (textarea) {
+                textarea.addEventListener('input', function() {
+                    var errorEl = document.getElementById('rejection-error');
+                    if (this.value.trim()) {
+                        errorEl.textContent = '';
+                        this.classList.remove('input-error');
+                    }
+                });
+                textarea.focus();
+            }
+        })();
+    </script>
+</div>

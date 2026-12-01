@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Workflow {{ workflow.workflow_id }} — DR Control Panel{% endblock %}
+
+{% block content %}
+<section class="workflow-detail-section">
+    {% if read_only %}
+    <!-- Back link for historical view -->
+    <div style="margin-bottom: 1rem;">
+        <a href="/history" style="font-size: 0.875rem; color: var(--color-primary); text-decoration: none;">← Back to History</a>
+    </div>
+    <div class="read-only-banner" style="background: var(--color-bg-muted, #f0f0f0); border: 1px solid var(--color-border); border-radius: var(--radius, 4px); padding: 0.75rem 1rem; margin-bottom: 1rem;">
+        <span style="font-size: 0.875rem; color: var(--color-text-muted);">
+            📋 Historical view — this workflow is read-only.
+        </span>
+    </div>
+    {% else %}
+    <div style="margin-bottom: 1rem;">
+        <a href="/active" style="font-size: 0.875rem; color: var(--color-primary); text-decoration: none;">← Back to Active Workflows</a>
+    </div>
+    {% endif %}
+
+    <!-- Workflow Header -->
+    <div class="workflow-header">
+        <div class="workflow-header-top">
+            <h1>{{ workflow.scenario | replace('_', ' ') | title }} Execution</h1>
+            <span class="badge badge-{{ 'pass' if workflow.status == 'done' else 'fail' if workflow.status in ('failed', 'aborted') else 'warn' }}">
+                {% if workflow.status == 'done' %}COMPLETED
+                {% elif workflow.status == 'running' %}IN PROGRESS
+                {% elif workflow.status == 'awaiting_approval' %}AWAITING APPROVAL
+                {% elif workflow.status == 'aborted' %}ABORTED
+                {% else %}{{ workflow.status | upper }}
+                {% endif %}
+            </span>
+        </div>
+        <div class="workflow-meta">
+            <span><strong>Application:</strong> {{ workflow.app_id }}</span>
+            <span><strong>Target Region:</strong> {{ workflow.target_region }}</span>
+            <span><strong>Triggered by:</strong> {{ workflow.triggered_by }}</span>
+            {% if workflow.created_at %}
+            <span><strong>Started:</strong> {{ workflow.created_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}</span>
+            {% endif %}
+            <span><strong>Elapsed:</strong> <span id="workflow-elapsed">{{ elapsed_display }}</span></span>
+        </div>
+    </div>
+
+    <!-- SSE Connection for real-time updates (disabled in read-only mode) -->
+    <div {% if not read_only %}hx-ext="sse"
+         sse-connect="/sse/workflow/{{ workflow.workflow_id }}"{% endif %}
+         class="workflow-live-container">
+
+        <!-- Workflow Progress Section -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="card-header">
+                <h2 class="card-title">Execution Progress</h2>
+                <span class="step-counter">
+                    {{ workflow.steps | selectattr('status', 'equalto', 'done') | list | length }} / {{ workflow.steps | length }} tasks
+                </span>
+            </div>
+            <div id="workflow-progress" {% if not read_only %}sse-swap="workflow-update"{% endif %}>
+                {% include "partials/workflow_progress.html" %}
+            </div>
+        </div>
+
+        <!-- Approval Gate Section -->
+        <div id="approval-gate" class="card{% if has_pending_approval and not read_only %} approval-pending{% endif %}" style="margin-bottom: 1.5rem;" {% if not read_only %}sse-swap="approval-pending"{% endif %}>
+            {% if has_pending_approval and not read_only %}
+            <div class="card-header">
+                <h2 class="card-title">Approval Required</h2>
+            </div>
+            <div hx-get="/approvals/{{ workflow.workflow_id }}"
+                 hx-trigger="load"
+                 hx-target="#approval-gate"
+                 hx-swap="innerHTML">
+                <p style="color: var(--color-text-muted); font-size: 0.875rem;">Loading approval details…</p>
+            </div>
+            {% elif has_pending_approval and read_only %}
+            <div class="card-header">
+                <h2 class="card-title">Approval Decision</h2>
+            </div>
+            <p style="color: var(--color-text-muted); font-size: 0.875rem;">
+                ⏳ Awaiting approval (workflow is historical)
+            </p>
+            {% else %}
+            <div class="card-header">
+                <h2 class="card-title">Approval Gate</h2>
+            </div>
+            <p style="color: var(--color-text-muted); font-size: 0.875rem;">
+                No approval is currently pending for this workflow.
+            </p>
+            {% endif %}
+        </div>
+
+        <!-- Reports Section -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="card-header">
+                <h2 class="card-title">Reports</h2>
+            </div>
+            <div class="reports-grid">
+                <div class="report-link-card">
+                    <h3>Readiness Report</h3>
+                    {% if workflow.readiness_report %}
+                    <div id="readiness-report-container"
+                         hx-get="/reports/readiness/{{ workflow.workflow_id }}"
+                         hx-trigger="load"
+                         hx-target="this"
+                         hx-swap="innerHTML">
+                        <span style="font-size: 0.8125rem; color: var(--color-text-muted);">Loading report…</span>
+                    </div>
+                    {% else %}
+                    <div id="readiness-report-container" {% if not read_only %}sse-swap="readiness-ready" hx-swap="innerHTML"{% endif %}>
+                        <p style="color: var(--color-text-muted); font-size: 0.8125rem;">
+                            Readiness report will appear once the readiness checks complete.
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="report-link-card">
+                    <h3>Validation Report</h3>
+                    {% if workflow.validation_report %}
+                    <div id="validation-report-container"
+                         hx-get="/reports/validation/{{ workflow.workflow_id }}"
+                         hx-trigger="load"
+                         hx-target="this"
+                         hx-swap="innerHTML">
+                        <span style="font-size: 0.8125rem; color: var(--color-text-muted);">Loading report…</span>
+                    </div>
+                    {% else %}
+                    <div id="validation-report-container" {% if not read_only %}sse-swap="validation-ready" hx-swap="innerHTML"{% endif %}>
+                        <p style="color: var(--color-text-muted); font-size: 0.8125rem;">
+                            Validation report will appear once the validation step completes.
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% if workflow.status in ('done', 'failed') %}
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-border);">
+                <a href="/reports/dr/{{ workflow.workflow_id }}/generate" class="btn btn-outline">
+                    📄 Generate DR Report
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Traces Section -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Agent Execution Traces</h2>
+            </div>
+            <div id="trace-panel"
+                 hx-get="/traces/{{ workflow.workflow_id }}"
+                 hx-trigger="load"
+                 hx-target="this"
+                 hx-swap="innerHTML">
+                <p style="color: var(--color-text-muted); font-size: 0.8125rem;">
+                    Loading traces…
+                </p>
+            </div>
+        </div>
+    </div>
+
+    {% if not read_only %}
+    <!-- Fallback polling when SSE disconnects -->
+    <div id="workflow-progress-fallback"
+         hx-get="/workflows/{{ workflow.workflow_id }}/progress"
+         hx-trigger="every 10s"
+         hx-target="#workflow-progress"
+         hx-swap="innerHTML"
+         style="display:none">
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts_extra %}
+{% if not read_only %}
+<script>
+(function() {
+    var elapsedEl = document.getElementById('workflow-elapsed');
+    var workflowStatus = '{{ workflow.status }}';
+    var createdAt = new Date('{{ workflow.created_at.isoformat() if workflow.created_at else "" }}');
+
+    if (elapsedEl && workflowStatus !== 'done' && workflowStatus !== 'failed' && workflowStatus !== 'aborted') {
+        setInterval(function() {
+            var now = new Date();
+            var elapsed = Math.max(0, Math.floor((now - createdAt) / 1000));
+            var hours = Math.floor(elapsed / 3600);
+            var minutes = Math.floor((elapsed % 3600) / 60);
+            var secs = elapsed % 60;
+            var parts = [];
+            if (hours > 0) parts.push(hours + 'h');
+            if (minutes > 0) parts.push(minutes + 'm');
+            if (secs > 0 || parts.length === 0) parts.push(secs + 's');
+            elapsedEl.textContent = parts.join(' ');
+        }, 1000);
+    }
+})();
+</script>
+{% endif %}
+{% endblock %}

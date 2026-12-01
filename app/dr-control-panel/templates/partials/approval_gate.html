@@ -1,0 +1,66 @@
+<!-- Approval Gate Partial — renders pending approval from dr_approvals table -->
+<div id="approval-gate" class="approval-gate-container approval-pending-highlight">
+    <!-- Error message area -->
+    <div id="approval-error" class="approval-error-container" role="alert" aria-live="polite"></div>
+
+    <div class="approval-header">
+        <span class="approval-alert-icon">⚠️</span>
+        <h3>Approval Required</h3>
+        <span class="badge badge-warn">{{ approval.action_type | replace('_', ' ') | title }}</span>
+    </div>
+
+    <!-- Approval context -->
+    <div class="approval-context">
+        <p><strong>Action:</strong> {{ approval.action_description }}</p>
+
+        {% if approval.task_key %}
+        <p><strong>Task:</strong> {{ approval.task_key }}</p>
+        {% endif %}
+
+        {% if approval.resource_details %}
+        <div class="resource-details">
+            <strong>Resource Details:</strong>
+            <pre style="font-size: 0.8125rem; background: var(--color-bg); padding: 0.5rem; border-radius: var(--radius); white-space: pre-wrap;">{{ approval.resource_details }}</pre>
+        </div>
+        {% endif %}
+
+        {% if approval.approvers %}
+        <p><strong>Approvers:</strong> {{ approval.approvers | join(', ') }}</p>
+        {% endif %}
+
+        {% if approval.requested_by %}
+        <p><strong>Requested by:</strong> {{ approval.requested_by }}</p>
+        {% endif %}
+
+        {% if approval.requested_at %}
+        <p><strong>Requested at:</strong> {{ approval.requested_at[:19] | replace('T', ' ') }} UTC</p>
+        {% endif %}
+    </div>
+
+    <!-- Approval/Rejection actions -->
+    <div class="approval-actions">
+        <!-- Approve form -->
+        <form hx-post="/approvals/{{ workflow_id }}/decide"
+              hx-target="#approval-gate"
+              hx-swap="outerHTML"
+              hx-target-4*="#approval-error"
+              hx-target-5*="#approval-error"
+              class="approval-form">
+            <input type="hidden" name="decision" value="approved">
+            <button type="submit" class="btn btn-approve">
+                ✓ Approve
+            </button>
+        </form>
+
+        <!-- Reject button -->
+        <div id="reject-action">
+            <button type="button"
+                    class="btn btn-reject"
+                    hx-get="/approvals/{{ workflow_id }}/reject-form"
+                    hx-target="#reject-action"
+                    hx-swap="outerHTML">
+                ✗ Reject
+            </button>
+        </div>
+    </div>
+</div>

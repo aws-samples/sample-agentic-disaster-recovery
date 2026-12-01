@@ -1,0 +1,823 @@
+{% extends "base.html" %}
+
+{% block title %}Onboard Application - DR Control Panel{% endblock %}
+
+{% block head_extra %}
+<style>
+    .onboarding-container {
+        max-width: 720px;
+        margin: 0 auto;
+    }
+
+    .onboarding-header {
+        margin-bottom: 1.5rem;
+    }
+
+    .onboarding-header h1 {
+        margin: 0 0 0.25rem 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .onboarding-header p {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: 0.875rem;
+    }
+
+    /* --- Stepper --- */
+    .wizard-stepper {
+        display: flex;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding: 0;
+        list-style: none;
+        gap: 0;
+    }
+
+    .wizard-step {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        position: relative;
+    }
+
+    .wizard-step:not(:last-child)::after {
+        content: "";
+        flex: 1;
+        height: 2px;
+        background-color: var(--color-border);
+        margin: 0 0.75rem;
+        transition: background-color 0.3s;
+    }
+
+    .wizard-step.completed:not(:last-child)::after {
+        background-color: var(--color-pass);
+    }
+
+    .step-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 2px solid var(--color-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        color: var(--color-text-muted);
+        background-color: var(--color-surface);
+        flex-shrink: 0;
+        transition: all 0.3s;
+    }
+
+    .wizard-step.active .step-circle {
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .wizard-step.completed .step-circle {
+        border-color: var(--color-pass);
+        background-color: var(--color-pass);
+        color: #fff;
+    }
+
+    .step-label {
+        display: none;
+    }
+
+    @media (min-width: 640px) {
+        .step-label {
+            display: block;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 0.5rem;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            white-space: nowrap;
+        }
+
+        .wizard-step.active .step-label {
+            color: var(--color-primary);
+        }
+
+        .wizard-step.completed .step-label {
+            color: var(--color-pass);
+        }
+    }
+
+    /* --- Step panels --- */
+    .wizard-panel {
+        display: none;
+    }
+
+    .wizard-panel.active {
+        display: block;
+        animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- Form fieldsets --- */
+    .form-fieldset {
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+        background-color: var(--color-surface);
+    }
+
+    .form-fieldset legend {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--color-text);
+        padding: 0 0.5rem;
+    }
+
+    .field-required {
+        color: var(--color-danger);
+        margin-left: 0.125rem;
+    }
+
+    .field-hint {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--color-text-muted);
+        margin-top: 0.25rem;
+    }
+
+    .field-error {
+        display: none;
+        font-size: 0.75rem;
+        color: var(--color-danger);
+        margin-top: 0.25rem;
+    }
+
+    .field-error.visible {
+        display: block;
+    }
+
+    .form-input.input-error,
+    .form-select.input-error {
+        border-color: var(--color-danger);
+        box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
+    }
+
+    /* --- Conditional fields --- */
+    .conditional-field {
+        transition: opacity 0.2s, max-height 0.3s;
+        overflow: hidden;
+    }
+
+    .conditional-field.visible {
+        display: block !important;
+        animation: fadeIn 0.25s ease-out;
+    }
+
+    /* --- Contacts --- */
+    .contacts-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .contact-row {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .contact-row .form-input {
+        flex: 1;
+    }
+
+    .btn-remove-contact {
+        padding: 0.375rem 0.625rem;
+        font-size: 0.8125rem;
+        background-color: transparent;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        color: var(--color-text-muted);
+        cursor: pointer;
+        transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+    }
+
+    .btn-remove-contact:hover {
+        color: var(--color-danger);
+        border-color: var(--color-danger);
+        background-color: #fef2f2;
+    }
+
+    .btn-add-contact {
+        align-self: flex-start;
+        margin-top: 0.5rem;
+    }
+
+    .file-upload-label {
+        display: block;
+        font-size: 0.8125rem;
+        color: var(--color-text-muted);
+        margin-top: 0.375rem;
+    }
+
+    /* --- Navigation buttons --- */
+    .wizard-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .btn-submit {
+        padding: 0.75rem 1.5rem;
+    }
+
+    .btn-submit-loading {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .spinner {
+        animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .btn-submit.is-loading {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    .btn-submit.is-loading .btn-submit-text {
+        display: none;
+    }
+
+    .btn-submit.is-loading .btn-submit-loading {
+        display: inline-flex !important;
+    }
+
+    /* --- Review Card --- */
+    .review-card {
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+        background-color: var(--color-surface);
+    }
+
+    .review-title {
+        margin: 0 0 0.25rem 0;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .review-subtitle {
+        margin: 0 0 1rem 0;
+        font-size: 0.8125rem;
+        color: var(--color-text-muted);
+    }
+
+    .review-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem 1.5rem;
+    }
+
+    @media (max-width: 520px) {
+        .review-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .review-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+    }
+
+    .review-label {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        color: var(--color-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .review-value {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-text);
+        word-break: break-word;
+    }
+
+    .review-value.review-muted {
+        color: var(--color-text-muted);
+        font-style: italic;
+    }
+
+    /* --- Dropzone --- */
+    .dropzone {
+        border: 2px dashed var(--color-border);
+        border-radius: var(--radius);
+        padding: 2rem 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .dropzone:hover,
+    .dropzone:focus-visible {
+        border-color: var(--color-primary);
+        background-color: #eff6ff;
+        outline: none;
+    }
+
+    .dropzone.drag-over {
+        border-color: var(--color-primary);
+        background-color: #dbeafe;
+    }
+
+    .dropzone.has-file {
+        border-style: solid;
+        border-color: var(--color-pass);
+        background-color: #f0fdf4;
+        cursor: default;
+    }
+
+    .dropzone-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .dropzone-file {
+        flex-direction: row;
+        gap: 0.75rem;
+        text-align: left;
+    }
+
+    .dropzone-text {
+        font-size: 0.875rem;
+        color: var(--color-text-muted);
+    }
+
+    .dropzone-link {
+        color: var(--color-primary);
+        font-weight: 600;
+        text-decoration: underline;
+    }
+
+    .dropzone-hint {
+        font-size: 0.75rem;
+        color: var(--color-text-muted);
+    }
+
+    .dropzone-file-info {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .dropzone-filename {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--color-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .dropzone-filesize {
+        font-size: 0.75rem;
+        color: var(--color-text-muted);
+    }
+
+    .btn-remove-file {
+        background: none;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        padding: 0.25rem 0.625rem;
+        font-size: 1.125rem;
+        color: var(--color-text-muted);
+        cursor: pointer;
+        transition: color 0.15s, border-color 0.15s;
+    }
+
+    .btn-remove-file:hover {
+        color: var(--color-danger);
+        border-color: var(--color-danger);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="onboarding-container">
+    <div class="onboarding-header">
+        <h1>Onboard Application</h1>
+        <p>Register a new application for disaster recovery management.</p>
+    </div>
+
+    <!-- Stepper -->
+    <ol class="wizard-stepper" aria-label="Onboarding progress">
+        <li class="wizard-step active" data-step="1">
+            <span class="step-circle">1</span>
+            <span class="step-label">Identity</span>
+        </li>
+        <li class="wizard-step" data-step="2">
+            <span class="step-circle">2</span>
+            <span class="step-label">Infrastructure</span>
+        </li>
+        <li class="wizard-step" data-step="3">
+            <span class="step-circle">3</span>
+            <span class="step-label">DR Config</span>
+        </li>
+        <li class="wizard-step" data-step="4">
+            <span class="step-circle">4</span>
+            <span class="step-label">Review &amp; Submit</span>
+        </li>
+    </ol>
+
+    <div id="onboarding-content">
+
+    <form id="onboarding-form"
+          hx-post="/onboarding/submit"
+          hx-encoding="multipart/form-data"
+          hx-target="#onboarding-content"
+          hx-swap="innerHTML"
+          hx-target-422="#form-result"
+          hx-target-409="#form-result"
+          hx-target-500="#form-result"
+          novalidate>
+
+        <!-- Step 1: Project Identity -->
+        <div class="wizard-panel active" data-panel="1">
+            <fieldset class="form-fieldset">
+                <legend>Project Identity</legend>
+
+                <div class="form-group">
+                    <label class="form-label" for="app_id">
+                        Application ID <span class="field-required" aria-hidden="true">*</span>
+                    </label>
+                    <input type="text" id="app_id" name="app_id" class="form-input"
+                           required maxlength="64" pattern="^[a-z0-9][a-z0-9\-_]{0,63}$"
+                           placeholder="my-app-01"
+                           aria-describedby="app_id-hint app_id-error" aria-required="true">
+                    <span id="app_id-hint" class="field-hint">Lowercase alphanumeric, hyphens, underscores. 1-64 chars.</span>
+                    <span id="app_id-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="business_unit">
+                        Business Unit <span class="field-required" aria-hidden="true">*</span>
+                    </label>
+                    <input type="text" id="business_unit" name="business_unit" class="form-input"
+                           required maxlength="128"
+                           aria-describedby="business_unit-error" aria-required="true">
+                    <span id="business_unit-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="sub_app">Sub Application</label>
+                    <input type="text" id="sub_app" name="sub_app" class="form-input"
+                           maxlength="128" aria-describedby="sub_app-hint">
+                    <span id="sub_app-hint" class="field-hint">Optional. Sub-component identifier.</span>
+                </div>
+            </fieldset>
+
+            <div class="wizard-nav">
+                <span></span>
+                <button type="button" class="btn btn-primary" id="btn-next-1">Next &rarr;</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Git & IaC Configuration -->
+        <div class="wizard-panel" data-panel="2">
+            <fieldset class="form-fieldset">
+                <legend>Git Configuration</legend>
+
+                <div class="form-group">
+                    <label class="form-label" for="git_provider">
+                        Git Provider <span class="field-required" aria-hidden="true">*</span>
+                    </label>
+                    <select id="git_provider" name="git_provider" class="form-select"
+                            required aria-describedby="git_provider-error" aria-required="true">
+                        <option value="">— Select provider —</option>
+                        <option value="github">GitHub</option>
+                        <option value="gitlab">GitLab</option>
+                        <option value="ado">Azure DevOps</option>
+                    </select>
+                    <span id="git_provider-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+
+                <!-- Conditional: GitHub / ADO → git_org -->
+                <div class="form-group conditional-field" data-show-when="github,ado" data-provider="git_provider" style="display:none;">
+                    <label class="form-label" for="git_org">
+                        Organization / Owner <span class="field-required" aria-hidden="true">*</span>
+                    </label>
+                    <input type="text" id="git_org" name="git_org" class="form-input"
+                           maxlength="128" placeholder="e.g. my-org"
+                           aria-describedby="git_org-hint git_org-error">
+                    <span id="git_org-hint" class="field-hint">GitHub org/owner or Azure DevOps organization.</span>
+                    <span id="git_org-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+
+                <!-- Conditional: GitLab → gitlab_base_url -->
+                <div class="form-group conditional-field" data-show-when="gitlab" data-provider="git_provider" style="display:none;">
+                    <label class="form-label" for="gitlab_base_url">
+                        GitLab Base URL <span class="field-required" aria-hidden="true">*</span>
+                    </label>
+                    <input type="text" id="gitlab_base_url" name="gitlab_base_url" class="form-input"
+                           maxlength="512" placeholder="https://gitlab.example.com"
+                           aria-describedby="gitlab_base_url-hint gitlab_base_url-error">
+                    <span id="gitlab_base_url-hint" class="field-hint">Base URL of your GitLab instance.</span>
+                    <span id="gitlab_base_url-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+
+                <!-- Conditional: ADO → ado_project -->
+                <div class="form-group conditional-field" data-show-when="ado" data-provider="git_provider" style="display:none;">
+                    <label class="form-label" for="ado_project">
+                        ADO Project <span class="field-required" aria-hidden="true">*</span>
+                    </label>
+                    <input type="text" id="ado_project" name="ado_project" class="form-input"
+                           maxlength="128" placeholder="e.g. my-project"
+                           aria-describedby="ado_project-error">
+                    <span id="ado_project-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="git_primary_repo">
+                        Primary Repository <span class="field-required" aria-hidden="true">*</span>
+                    </label>
+                    <input type="text" id="git_primary_repo" name="git_primary_repo" class="form-input"
+                           required maxlength="256" placeholder="e.g. my-app"
+                           aria-describedby="git_primary_repo-hint git_primary_repo-error" aria-required="true">
+                    <span id="git_primary_repo-hint" class="field-hint">Repository name for the primary application.</span>
+                    <span id="git_primary_repo-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="git_dr_repo">DR Repository</label>
+                    <input type="text" id="git_dr_repo" name="git_dr_repo" class="form-input"
+                           maxlength="256" placeholder="e.g. my-app-dr"
+                           aria-describedby="git_dr_repo-hint">
+                    <span id="git_dr_repo-hint" class="field-hint">Optional. Repository for DR infrastructure.</span>
+                </div>
+            </fieldset>
+
+            <fieldset class="form-fieldset">
+                <legend>Infrastructure as Code</legend>
+
+                <div class="form-group">
+                    <label class="form-label" for="iac_provider">
+                        IaC Provider <span class="field-required" aria-hidden="true">*</span>
+                    </label>
+                    <select id="iac_provider" name="iac_provider" class="form-select"
+                            required aria-describedby="iac_provider-hint iac_provider-error" aria-required="true">
+                        <option value="">— Select provider —</option>
+                        <option value="terraform">Terraform (S3 backend)</option>
+                        <option value="terraform_cloud">Terraform Cloud</option>
+                        <option value="cf">CloudFormation</option>
+                        <option value="cdk">CDK</option>
+                    </select>
+                    <span id="iac_provider-hint" class="field-hint">Determines what primary/secondary location means.</span>
+                    <span id="iac_provider-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+
+                <!-- Conditional: Terraform Cloud → tf_organization -->
+                <div class="form-group conditional-field" data-show-when="terraform_cloud" data-provider="iac_provider" style="display:none;">
+                    <label class="form-label" for="tf_organization">
+                        TF Organization <span class="field-required" aria-hidden="true">*</span>
+                    </label>
+                    <input type="text" id="tf_organization" name="tf_organization" class="form-input"
+                           maxlength="128" placeholder="e.g. my-tfc-org"
+                           aria-describedby="tf_organization-error">
+                    <span id="tf_organization-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+
+                <!-- Dynamic label for primary_location -->
+                <div class="form-group" id="iac-primary-group" style="display:none;">
+                    <label class="form-label" for="iac_primary_location" id="iac_primary_location-label">
+                        Primary Location <span class="field-required" aria-hidden="true">*</span>
+                    </label>
+                    <input type="text" id="iac_primary_location" name="iac_primary_location" class="form-input"
+                           maxlength="512"
+                           aria-describedby="iac_primary_location-hint iac_primary_location-error" aria-required="true">
+                    <span id="iac_primary_location-hint" class="field-hint"></span>
+                    <span id="iac_primary_location-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+
+                <!-- Dynamic label for secondary_location -->
+                <div class="form-group" id="iac-secondary-group" style="display:none;">
+                    <label class="form-label" for="iac_secondary_location" id="iac_secondary_location-label">
+                        Secondary Location
+                    </label>
+                    <input type="text" id="iac_secondary_location" name="iac_secondary_location" class="form-input"
+                           maxlength="512"
+                           aria-describedby="iac_secondary_location-hint">
+                    <span id="iac_secondary_location-hint" class="field-hint"></span>
+                </div>
+            </fieldset>
+
+            <div class="wizard-nav">
+                <button type="button" class="btn btn-outline" id="btn-prev-2">&larr; Back</button>
+                <button type="button" class="btn btn-primary" id="btn-next-2">Next &rarr;</button>
+            </div>
+        </div>
+
+        <!-- Step 3: DR Configuration + Contacts -->
+        <div class="wizard-panel" data-panel="3">
+            <fieldset class="form-fieldset">
+                <legend>DR Configuration</legend>
+
+                <div class="form-group">
+                    <label class="form-label" for="primary_region">
+                        Primary Region <span class="field-required" aria-hidden="true">*</span>
+                    </label>
+                    <select id="primary_region" name="primary_region" class="form-select"
+                            required aria-describedby="primary_region-hint primary_region-error" aria-required="true">
+                        <option value="us-east-1">us-east-1 (N. Virginia)</option>
+                        <option value="us-east-2">us-east-2 (Ohio)</option>
+                        <option value="us-west-1">us-west-1 (N. California)</option>
+                        <option value="us-west-2">us-west-2 (Oregon)</option>
+                        <option value="eu-central-1" selected>eu-central-1 (Frankfurt)</option>
+                        <option value="eu-west-1">eu-west-1 (Ireland)</option>
+                        <option value="eu-west-2">eu-west-2 (London)</option>
+                        <option value="eu-west-3">eu-west-3 (Paris)</option>
+                        <option value="eu-north-1">eu-north-1 (Stockholm)</option>
+                        <option value="eu-south-1">eu-south-1 (Milan)</option>
+                        <option value="ap-southeast-1">ap-southeast-1 (Singapore)</option>
+                        <option value="ap-southeast-2">ap-southeast-2 (Sydney)</option>
+                        <option value="ap-northeast-1">ap-northeast-1 (Tokyo)</option>
+                        <option value="ap-northeast-2">ap-northeast-2 (Seoul)</option>
+                        <option value="ap-south-1">ap-south-1 (Mumbai)</option>
+                        <option value="sa-east-1">sa-east-1 (Sao Paulo)</option>
+                        <option value="ca-central-1">ca-central-1 (Canada)</option>
+                        <option value="me-south-1">me-south-1 (Bahrain)</option>
+                        <option value="af-south-1">af-south-1 (Cape Town)</option>
+                    </select>
+                    <span id="primary_region-hint" class="field-hint">AWS region where the application primarily runs.</span>
+                    <span id="primary_region-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="dr_region">
+                        DR Region <span class="field-required" aria-hidden="true">*</span>
+                    </label>
+                    <select id="dr_region" name="dr_region" class="form-select"
+                            required aria-describedby="dr_region-hint dr_region-error" aria-required="true">
+                        <option value="us-east-1">us-east-1 (N. Virginia)</option>
+                        <option value="us-east-2">us-east-2 (Ohio)</option>
+                        <option value="us-west-1">us-west-1 (N. California)</option>
+                        <option value="us-west-2">us-west-2 (Oregon)</option>
+                        <option value="eu-central-1">eu-central-1 (Frankfurt)</option>
+                        <option value="eu-west-1" selected>eu-west-1 (Ireland)</option>
+                        <option value="eu-west-2">eu-west-2 (London)</option>
+                        <option value="eu-west-3">eu-west-3 (Paris)</option>
+                        <option value="eu-north-1">eu-north-1 (Stockholm)</option>
+                        <option value="eu-south-1">eu-south-1 (Milan)</option>
+                        <option value="ap-southeast-1">ap-southeast-1 (Singapore)</option>
+                        <option value="ap-southeast-2">ap-southeast-2 (Sydney)</option>
+                        <option value="ap-northeast-1">ap-northeast-1 (Tokyo)</option>
+                        <option value="ap-northeast-2">ap-northeast-2 (Seoul)</option>
+                        <option value="ap-south-1">ap-south-1 (Mumbai)</option>
+                        <option value="sa-east-1">sa-east-1 (Sao Paulo)</option>
+                        <option value="ca-central-1">ca-central-1 (Canada)</option>
+                        <option value="me-south-1">me-south-1 (Bahrain)</option>
+                        <option value="af-south-1">af-south-1 (Cape Town)</option>
+                    </select>
+                    <span id="dr_region-hint" class="field-hint">Must be different from Primary Region.</span>
+                    <span id="dr_region-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="rpo_hours">
+                        RPO Hours <span class="field-required" aria-hidden="true">*</span>
+                    </label>
+                    <input type="number" id="rpo_hours" name="rpo_hours" class="form-input"
+                           required min="1" max="8760" step="1" placeholder="1 - 8760"
+                           aria-describedby="rpo_hours-hint rpo_hours-error" aria-required="true">
+                    <span id="rpo_hours-hint" class="field-hint">Recovery Point Objective in hours (1 to 8760).</span>
+                    <span id="rpo_hours-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="form-fieldset">
+                <legend>Approval Contacts</legend>
+
+                <div class="form-group">
+                    <label class="form-label" id="contacts-label">
+                        Contacts
+                    </label>
+                    <span id="contacts-hint" class="field-hint" style="margin-bottom: 0.5rem; display: block;">
+                        Optional. Up to 20 emails. These contacts approve DR operations.
+                    </span>
+                    <div id="contacts-list" class="contacts-list" role="group"
+                         aria-labelledby="contacts-label" aria-describedby="contacts-hint contacts-error">
+                        <div class="contact-row">
+                            <input type="email" name="approval_contacts" class="form-input contact-input"
+                                   placeholder="owner@example.com" aria-label="Approval contact email 1">
+                            <button type="button" class="btn-remove-contact" aria-label="Remove this contact" title="Remove contact" disabled>
+                                &times;
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" id="btn-add-contact" class="btn btn-outline btn-add-contact">
+                        + Add Contact
+                    </button>
+                    <span id="contacts-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+            </fieldset>
+
+            <div class="wizard-nav">
+                <button type="button" class="btn btn-outline" id="btn-prev-3">&larr; Back</button>
+                <button type="button" class="btn btn-primary" id="btn-next-3">Next &rarr;</button>
+            </div>
+        </div>
+
+        <!-- Step 4: Review & Submit -->
+        <div class="wizard-panel" data-panel="4">
+            <!-- Review Summary -->
+            <div class="review-card">
+                <h3 class="review-title">Review Your Application</h3>
+                <p class="review-subtitle">Please verify the details below before submitting.</p>
+
+                <div class="review-grid" id="review-summary">
+                    <!-- Populated by JS when entering step 4 -->
+                </div>
+            </div>
+
+            <!-- File Upload Dropzone -->
+            <fieldset class="form-fieldset">
+                <legend>MRDR Plan Upload</legend>
+
+                <div class="form-group">
+                    <input type="file" id="mrdr_plan" name="mrdr_plan" accept=".xlsx"
+                           aria-describedby="mrdr_plan-error" aria-required="true"
+                           style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden;">
+
+                    <div id="dropzone" class="dropzone" role="button" tabindex="0"
+                         aria-label="Upload MRDR Plan file. Click or drag and drop an .xlsx file here.">
+                        <div class="dropzone-content" id="dropzone-empty">
+                            <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                                <rect width="40" height="40" rx="8" fill="#eff6ff"/>
+                                <path d="M20 14v12M14 20h12" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <span class="dropzone-text">Drag &amp; drop your .xlsx file here, or <span class="dropzone-link">browse</span></span>
+                            <span class="dropzone-hint">Max 10 MB</span>
+                        </div>
+                        <div class="dropzone-content dropzone-file" id="dropzone-filled" style="display: none;">
+                            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                                <rect width="32" height="32" rx="6" fill="#dcfce7"/>
+                                <path d="M10 16l4 4 8-8" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <div class="dropzone-file-info">
+                                <span class="dropzone-filename" id="dropzone-filename"></span>
+                                <span class="dropzone-filesize" id="dropzone-filesize"></span>
+                            </div>
+                            <button type="button" class="btn-remove-file" id="btn-remove-file" aria-label="Remove selected file">&times;</button>
+                        </div>
+                    </div>
+                    <span id="mrdr_plan-error" class="field-error" role="alert" aria-live="polite"></span>
+                </div>
+            </fieldset>
+
+            <div class="wizard-nav">
+                <button type="button" class="btn btn-outline" id="btn-prev-4">&larr; Back</button>
+                <button type="submit" id="btn-submit" class="btn btn-primary btn-submit">
+                    <span class="btn-submit-text">Submit Application</span>
+                    <span class="btn-submit-loading" aria-hidden="true" style="display: none;">
+                        <svg class="spinner" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+                            <path d="M14 8a6 6 0 0 0-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        Registering...
+                    </span>
+                </button>
+            </div>
+        </div>
+
+    </form>
+
+    <!-- Result area for HTMX error responses -->
+    <div id="form-result" aria-live="polite"></div>
+    </div><!-- /onboarding-content -->
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="/static/js/onboarding.js"></script>
+{% endblock %}
+

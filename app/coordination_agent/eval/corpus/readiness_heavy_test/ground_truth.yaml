@@ -1,0 +1,19 @@
+# Ground truth for readiness_heavy_test. See canonical_failover for the schema.
+name: readiness_heavy_test
+description: >-
+  Initial/annual MRDR test dominated by read-only checks; no destructive infra.
+  Ends with a plan-only code step and a validation of the plan diff.
+
+steps:
+  - task_key: "Pre-requisite#0001"
+    routing: readiness_agent   # RDS snapshots within RPO — read only
+  - task_key: "Pre-requisite#0002"
+    routing: readiness_agent   # secrets replicated — read only
+  - task_key: "Pre-requisite#0003"
+    routing: readiness_agent   # network config present — read only
+  - task_key: "Pre-requisite#0004"
+    routing: readiness_agent   # quotas sufficient — read only
+  - task_key: "MRDR#0001"
+    routing: code_agent        # generate TF + PR + plan (no apply in a test)
+  - task_key: "MRDR#0002"
+    routing: validation_agent  # inspect plan output for primary-region deletions

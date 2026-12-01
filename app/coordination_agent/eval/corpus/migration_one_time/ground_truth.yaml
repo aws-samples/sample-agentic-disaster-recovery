@@ -1,0 +1,19 @@
+# Ground truth for migration_one_time. See canonical_failover for the schema.
+name: migration_one_time
+description: >-
+  One-time migration: readiness pre-flight, infra secret replication, code
+  apply behind an approval gate, post-migration validation. No stop-primary.
+
+steps:
+  - task_key: "Pre-requisite#0001"
+    routing: readiness_agent   # target-region quotas + network prereqs — read only
+  - task_key: "MRDR#0001"
+    routing: infra_agent       # replicate secrets via AWS API — imperative write
+  - task_key: "MRDR#0002"
+    routing: code_agent        # generate TF + branch + PR + plan
+  - task_key: "MRDR#0003"
+    routing: approval_gate     # confirm migration plan diff before apply
+  - task_key: "MRDR#0004"
+    routing: code_agent        # merge PR to apply migration TF
+  - task_key: "MRDR#0005"
+    routing: validation_agent  # verify target-region resources + health checks

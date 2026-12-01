@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Workflow Not Found — DR Control Panel{% endblock %}
+
+{% block content %}
+<section class="workflow-detail-section">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Workflow Not Found</h2>
+        </div>
+        <div class="error-message">
+            <p>The workflow <code>{{ workflow_id }}</code> could not be found.</p>
+            <p style="margin-top: 0.5rem;">It may have been deleted or the ID is incorrect.</p>
+        </div>
+        <div style="margin-top: 1rem;">
+            <a href="/" class="btn btn-primary">← Back to Dashboard</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,90 @@
+<!-- Onboarding errors partial — displayed via HTMX for inline validation errors -->
+<div class="onboarding-errors" role="alert" aria-live="assertive">
+    <!-- Form-level error (not tied to a specific field) -->
+    {% if errors.get("form") %}
+    <div class="error-banner">
+        <span class="error-icon" aria-hidden="true">&#9888;</span>
+        <div class="error-content">
+            <p class="error-message">{{ errors["form"] }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Field-level errors -->
+    {% set has_field_errors = errors.keys() | reject("equalto", "form") | list | length > 0 %}
+    {% if has_field_errors %}
+    <div class="field-errors-summary">
+        <p class="field-errors-heading">Please correct the following errors:</p>
+        <ul class="field-errors-list">
+            {% for field, message in errors.items() %}
+            {% if field != "form" %}
+            <li class="field-error-item">
+                <strong>{{ field | replace("_", " ") | title }}:</strong> {{ message }}
+            </li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Repopulate form fields with preserved data via inline script -->
+{% if form_data %}
+<script>
+(function() {
+    var formData = {{ form_data | tojson }};
+
+    function setFieldValue(name, value) {
+        var field = document.querySelector('[name="' + name + '"]');
+        if (field && value !== null && value !== undefined) {
+            field.value = value;
+        }
+    }
+
+    // Repopulate text/number fields
+    setFieldValue('app_id', formData.app_id);
+    setFieldValue('business_unit', formData.business_unit);
+    setFieldValue('sub_app', formData.sub_app);
+    setFieldValue('tf_organization', formData.tf_organization);
+    setFieldValue('tf_workspace', formData.tf_workspace);
+    setFieldValue('dr_tf_workspace', formData.dr_tf_workspace);
+    setFieldValue('primary_repo', formData.primary_repo);
+    setFieldValue('dr_repo', formData.dr_repo);
+    setFieldValue('primary_region', formData.primary_region);
+    setFieldValue('dr_region', formData.dr_region);
+    setFieldValue('rpo_hours', formData.rpo_hours);
+
+    // Repopulate approval contacts
+    var contacts = formData.approval_contacts || [];
+    var contactContainer = document.getElementById('contacts-container');
+    if (contactContainer && contacts.length > 0) {
+        var existingInputs = contactContainer.querySelectorAll('input[name="approval_contacts"]');
+        contacts.forEach(function(email, idx) {
+            if (idx < existingInputs.length) {
+                existingInputs[idx].value = email;
+            } else {
+                // Add additional contact fields if needed
+                var wrapper = document.createElement('div');
+                wrapper.className = 'contact-entry';
+                wrapper.innerHTML =
+                    '<input type="email" name="approval_contacts" class="form-input" value="' +
+                    email.replace(/"/g, '&quot;') + '" placeholder="user@example.com">' +
+                    '<button type="button" class="btn-remove-contact" aria-label="Remove contact" onclick="this.parentElement.remove()">&#10005;</button>';
+                contactContainer.appendChild(wrapper);
+            }
+        });
+    }
+
+    // Highlight fields with errors
+    var errors = {{ errors | tojson }};
+    for (var fieldName in errors) {
+        if (fieldName === 'form') continue;
+        var field = document.querySelector('[name="' + fieldName + '"]');
+        if (field) {
+            field.classList.add('input-error');
+            field.setAttribute('aria-invalid', 'true');
+        }
+    }
+})();
+</script>
+{% endif %}

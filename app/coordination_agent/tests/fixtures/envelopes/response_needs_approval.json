@@ -1,0 +1,27 @@
+{
+  "envelope_version": "1",
+  "status": "needs_approval",
+  "approval_request": {
+    "reason": "Destructive AWS write: stop 3 primary-region EC2 instances",
+    "action_summary": "Stop EC2 instances i-0abc, i-0def, i-0ghi in eu-central-1 for example-app",
+    "context": {
+      "action": "stop_primary_ec2s",
+      "instance_ids": ["i-0abc", "i-0def", "i-0ghi"],
+      "region": "eu-central-1",
+      "app_id": "example-app",
+      "manual_commands": [
+        "aws ec2 stop-instances --instance-ids i-0abc i-0def i-0ghi --region eu-central-1"
+      ]
+    },
+    "approvers": [
+      "owner@example.com",
+      "dr-oncall@example.com"
+    ]
+  },
+  "metadata": {
+    "sub_agent_name": "infra_agent",
+    "sub_agent_version": "2.0.0",
+    "duration_ms": 610,
+    "tools_used": []
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "envelope_version": "1",
+  "status": "success",
+  "output": {
+    "pr_url": "https://gitlab.example.com/agentic-dr/example-app-prod/-/merge_requests/42",
+    "pr_id": "42",
+    "plan_valid": true,
+    "plan_summary": {
+      "add": 6,
+      "change": 0,
+      "destroy": 0
+    }
+  },
+  "metadata": {
+    "sub_agent_name": "code_agent",
+    "sub_agent_version": "2.0.0",
+    "duration_ms": 8420,
+    "tools_used": [
+      "git_operation",
+      "call_tf_cloud_api"
+    ],
+    "tokens": {
+      "input": 3250,
+      "output": 780
+    }
+  }
+}

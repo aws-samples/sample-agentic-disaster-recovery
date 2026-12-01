@@ -1,0 +1,2022 @@
+/* DR Control Panel — Base Styles */
+
+/* -----------------------------------------------------------------------
+   CSS Custom Properties
+   ----------------------------------------------------------------------- */
+:root {
+    --color-pass: #16a34a;
+    --color-fail: #dc2626;
+    --color-warn: #d97706;
+    --color-bg: #f8fafc;
+    --color-surface: #ffffff;
+    --color-text: #1e293b;
+    --color-text-muted: #64748b;
+    --color-border: #e2e8f0;
+    --color-primary: #2563eb;
+    --color-primary-hover: #1d4ed8;
+    --color-danger: #dc2626;
+    --color-danger-hover: #b91c1c;
+    --nav-height: 56px;
+    --radius: 6px;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+
+    /* Agent colors */
+    --agent-readiness: #2563eb;
+    --agent-code: #7c3aed;
+    --agent-infra: #ea580c;
+    --agent-validation: #16a34a;
+    --agent-coordination: #64748b;
+}
+
+/* -----------------------------------------------------------------------
+   Reset & Base
+   ----------------------------------------------------------------------- */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+}
+
+/* -----------------------------------------------------------------------
+   Navigation
+   ----------------------------------------------------------------------- */
+.nav-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+}
+
+.nav-container {
+    display: flex;
+    align-items: center;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    height: var(--nav-height);
+}
+
+.nav-brand-link {
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    margin: 0 0 0 2rem;
+    padding: 0;
+    gap: 1rem;
+}
+
+.nav-link {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius);
+    transition: color 0.15s, background-color 0.15s;
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
+    color: var(--color-primary);
+    background-color: #eff6ff;
+}
+
+/* -----------------------------------------------------------------------
+   Connection Status Indicator
+   ----------------------------------------------------------------------- */
+.connection-status {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-left: auto;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}
+
+.connection-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.connection-indicator.connected {
+    background-color: var(--color-pass);
+}
+
+.connection-indicator.disconnected {
+    background-color: var(--color-fail);
+    animation: pulse-dot 1.5s infinite;
+}
+
+.connection-indicator.reconnecting {
+    background-color: var(--color-warn);
+    animation: pulse-dot 1s infinite;
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+/* -----------------------------------------------------------------------
+   Nav Auth Buttons
+   ----------------------------------------------------------------------- */
+.nav-auth {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+
+.nav-auth .nav-link {
+    font-size: 0.8125rem;
+}
+
+.nav-user {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}
+
+/* -----------------------------------------------------------------------
+   Main Content
+   ----------------------------------------------------------------------- */
+.main-content {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    min-height: calc(100vh - var(--nav-height) - 60px);
+}
+
+/* -----------------------------------------------------------------------
+   Footer
+   ----------------------------------------------------------------------- */
+.app-footer {
+    text-align: center;
+    padding: 1rem 1.5rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+    border-top: 1px solid var(--color-border);
+}
+
+/* -----------------------------------------------------------------------
+   Status Colors (used across reports and workflow steps)
+   ----------------------------------------------------------------------- */
+.status-pass {
+    color: var(--color-pass);
+}
+
+.status-fail {
+    color: var(--color-fail);
+}
+
+.status-warn {
+    color: var(--color-warn);
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.badge-pass {
+    background-color: #dcfce7;
+    color: var(--color-pass);
+}
+
+.badge-fail {
+    background-color: #fee2e2;
+    color: var(--color-fail);
+}
+
+.badge-warn {
+    background-color: #fef3c7;
+    color: var(--color-warn);
+}
+
+/* -----------------------------------------------------------------------
+   Step Progress Indicators (standalone, outside timeline)
+   ----------------------------------------------------------------------- */
+.step-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+}
+
+.step-indicator .step-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--color-border);
+    flex-shrink: 0;
+}
+
+.step-indicator .step-dot.completed {
+    background-color: var(--color-pass);
+    border-color: var(--color-pass);
+}
+
+.step-indicator .step-dot.in-progress {
+    border-color: var(--color-primary);
+    animation: pulse-dot 1.5s infinite;
+}
+
+.step-indicator .step-dot.failed {
+    background-color: var(--color-fail);
+    border-color: var(--color-fail);
+}
+
+.step-indicator .step-dot.awaiting-approval {
+    background-color: var(--color-warn);
+    border-color: var(--color-warn);
+    animation: pulse-dot 1.5s infinite;
+}
+
+.step-indicator .step-dot.skipped {
+    background-color: var(--color-border);
+    border-color: var(--color-border);
+}
+
+/* -----------------------------------------------------------------------
+   Step Progress Timeline
+   ----------------------------------------------------------------------- */
+.step-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+    padding-left: 1.5rem;
+}
+
+.step-timeline::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background-color: var(--color-border);
+}
+
+.step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    position: relative;
+}
+
+.step-item .step-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--color-border);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+    background-color: var(--color-surface);
+    margin-left: -1.5rem;
+}
+
+.step-item .step-dot.completed {
+    background-color: var(--color-pass);
+    border-color: var(--color-pass);
+}
+
+.step-item .step-dot.in-progress {
+    border-color: var(--color-primary);
+    background-color: var(--color-surface);
+    animation: pulse-dot 1.5s infinite;
+}
+
+.step-item .step-dot.failed {
+    background-color: var(--color-fail);
+    border-color: var(--color-fail);
+}
+
+.step-item .step-dot.awaiting-approval {
+    background-color: var(--color-warn);
+    border-color: var(--color-warn);
+    animation: pulse-dot 1.5s infinite;
+}
+
+.step-item .step-dot.skipped {
+    background-color: var(--color-border);
+    border-color: var(--color-border);
+}
+
+.step-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.step-name {
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--color-text);
+}
+
+.step-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+.step-elapsed {
+    font-variant-numeric: tabular-nums;
+}
+
+/* -----------------------------------------------------------------------
+   Agent Badges
+   ----------------------------------------------------------------------- */
+.agent-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.agent-badge-readiness {
+    background-color: #dbeafe;
+    color: var(--agent-readiness);
+}
+
+.agent-badge-code {
+    background-color: #ede9fe;
+    color: var(--agent-code);
+}
+
+.agent-badge-infra {
+    background-color: #fff7ed;
+    color: var(--agent-infra);
+}
+
+.agent-badge-validation {
+    background-color: #dcfce7;
+    color: var(--agent-validation);
+}
+
+.agent-badge-coordination {
+    background-color: #f1f5f9;
+    color: var(--agent-coordination);
+}
+
+/* -----------------------------------------------------------------------
+   Retry / Escalation / Manual Action Indicators
+   ----------------------------------------------------------------------- */
+.indicator-retry {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--color-warn);
+    font-weight: 500;
+    background-color: #fef3c7;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+}
+
+.indicator-escalated {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--color-fail);
+    font-weight: 500;
+}
+
+.indicator-manual {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--color-primary);
+    font-weight: 500;
+    background-color: #dbeafe;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+}
+
+/* Manual Action Box (instructions panel shown below step) */
+.manual-action-box {
+    padding: 0.625rem 0.75rem;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 3px solid var(--color-primary);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.8125rem;
+}
+
+.manual-action-label {
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: var(--color-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.manual-action-instructions {
+    margin: 0.375rem 0 0 0;
+    color: var(--color-text);
+    line-height: 1.5;
+}
+
+/* -----------------------------------------------------------------------
+   Approval Gate Highlighting
+   ----------------------------------------------------------------------- */
+.approval-gate,
+.approval-gate-container {
+    background-color: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.approval-pending,
+.approval-pending-highlight {
+    border-color: var(--color-warn);
+    border-width: 3px;
+    box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.15), var(--shadow-md);
+    animation: pulse-border 2s ease-in-out infinite;
+}
+
+@keyframes pulse-border {
+    0%, 100% {
+        border-color: var(--color-warn);
+        box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.15), var(--shadow-md);
+    }
+    50% {
+        border-color: #fbbf24;
+        box-shadow: 0 0 0 8px rgba(251, 191, 36, 0.1), 0 0 16px rgba(217, 119, 6, 0.2);
+    }
+}
+
+/* Approval Header with Alert Icon */
+.approval-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.approval-header h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.approval-alert-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    line-height: 1;
+    animation: pulse-icon 2s ease-in-out infinite;
+}
+
+@keyframes pulse-icon {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.15);
+        opacity: 0.85;
+    }
+}
+
+.approval-context {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background-color: #fffbeb;
+    border-radius: var(--radius);
+    font-size: 0.8125rem;
+}
+
+.approval-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.approval-rejection-reason {
+    width: 100%;
+    margin-top: 0.75rem;
+}
+
+.approval-rejection-reason textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 0.875rem;
+    resize: vertical;
+}
+
+.approval-rejection-reason textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+/* -----------------------------------------------------------------------
+   Approval Submission Error Display (retains approval UI for retry)
+   ----------------------------------------------------------------------- */
+.approval-error-container {
+    /* Empty by default; populated via HTMX on submission errors */
+}
+
+.approval-error-container:empty {
+    display: none;
+}
+
+.approval-error-message {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: var(--radius);
+    animation: error-slide-in 0.25s ease-out;
+}
+
+.approval-error-icon {
+    flex-shrink: 0;
+    font-size: 1rem;
+    color: var(--color-fail);
+}
+
+.approval-error-text {
+    flex: 1;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-fail);
+}
+
+.btn-dismiss-error {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    font-size: 1rem;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius);
+    line-height: 1;
+    transition: color 0.15s, background-color 0.15s;
+}
+
+.btn-dismiss-error:hover {
+    color: var(--color-fail);
+    background-color: #fee2e2;
+}
+
+@keyframes error-slide-in {
+    from {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* -----------------------------------------------------------------------
+   Rejection Form (HTMX-swapped)
+   ----------------------------------------------------------------------- */
+.rejection-reason-section {
+    margin-top: 0.5rem;
+    width: 100%;
+}
+
+.rejection-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.rejection-textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 0.875rem;
+    resize: vertical;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.rejection-textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.rejection-textarea.input-error {
+    border-color: var(--color-fail);
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
+}
+
+.rejection-validation-error {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--color-fail);
+    font-weight: 500;
+    min-height: 1.25rem;
+}
+
+.rejection-form-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.btn-approve {
+    background-color: var(--color-pass);
+    color: #ffffff;
+}
+
+.btn-approve:hover:not(:disabled) {
+    background-color: #15803d;
+}
+
+.btn-reject {
+    background-color: transparent;
+    border: 1px solid var(--color-danger);
+    color: var(--color-danger);
+}
+
+.btn-reject:hover:not(:disabled) {
+    background-color: #fef2f2;
+}
+
+.btn-reject-confirm {
+    background-color: var(--color-danger);
+    color: #ffffff;
+}
+
+.btn-reject-confirm:hover:not(:disabled) {
+    background-color: var(--color-danger-hover);
+}
+
+/* -----------------------------------------------------------------------
+   Buttons
+   ----------------------------------------------------------------------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, box-shadow 0.15s;
+    text-decoration: none;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background-color: var(--color-primary);
+    color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+}
+
+.btn-success {
+    background-color: var(--color-pass);
+    color: #ffffff;
+}
+
+.btn-success:hover:not(:disabled) {
+    background-color: #15803d;
+}
+
+.btn-danger {
+    background-color: var(--color-danger);
+    color: #ffffff;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background-color: var(--color-danger-hover);
+}
+
+.btn-outline {
+    background-color: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+}
+
+.btn-outline:hover:not(:disabled) {
+    background-color: var(--color-bg);
+}
+
+/* -----------------------------------------------------------------------
+   Cards
+   ----------------------------------------------------------------------- */
+.card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 1.25rem;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin: 0;
+}
+
+/* -----------------------------------------------------------------------
+   Report Tables
+   ----------------------------------------------------------------------- */
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+}
+
+.report-table th,
+.report-table td {
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.report-table th {
+    font-weight: 600;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.report-table tr.check-fail {
+    background-color: #fef2f2;
+}
+
+.report-table tr.check-warn {
+    background-color: #fffbeb;
+}
+
+/* -----------------------------------------------------------------------
+   Remediation / Expandable Sections
+   ----------------------------------------------------------------------- */
+.remediation {
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background-color: #fef2f2;
+    border-left: 3px solid var(--color-fail);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.8125rem;
+    color: var(--color-text);
+}
+
+.remediation-warn {
+    background-color: #fffbeb;
+    border-left-color: var(--color-warn);
+}
+
+/* -----------------------------------------------------------------------
+   Overall Status Banner
+   ----------------------------------------------------------------------- */
+.status-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.status-banner-pass {
+    background-color: #dcfce7;
+    color: var(--color-pass);
+}
+
+.status-banner-fail {
+    background-color: #fee2e2;
+    color: var(--color-fail);
+}
+
+/* -----------------------------------------------------------------------
+   Offline / Error Banners
+   ----------------------------------------------------------------------- */
+.offline-banner {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background-color: #fef3c7;
+    border-bottom: 2px solid var(--color-warn);
+    color: #92400e;
+    padding: 0.625rem 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(217, 119, 6, 0.15);
+}
+
+.offline-banner.visible {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.offline-banner-icon {
+    font-size: 1.125rem;
+    line-height: 1;
+}
+
+.offline-banner-text {
+    line-height: 1.4;
+}
+
+/* Push body content down when offline banner is visible */
+.offline-banner.visible ~ .main-content {
+    margin-top: calc(var(--nav-height) + 2.5rem);
+}
+
+/* Queued action notice (shown inline when an action is queued while offline) */
+.offline-queued-notice {
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    background-color: #fef3c7;
+    border: 1px solid #fde68a;
+    border-left: 3px solid var(--color-warn);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #92400e;
+}
+
+.error-message {
+    padding: 0.75rem 1rem;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: var(--radius);
+    color: var(--color-fail);
+    font-size: 0.8125rem;
+}
+
+.error-message .retry-btn {
+    margin-top: 0.5rem;
+}
+
+/* -----------------------------------------------------------------------
+   Trigger Error Display (with retry button)
+   ----------------------------------------------------------------------- */
+.trigger-error {
+    padding: 0;
+}
+
+.trigger-error .error-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: var(--radius);
+    margin-bottom: 0;
+}
+
+.trigger-error .error-icon {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    line-height: 1.4;
+}
+
+.trigger-error .error-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.trigger-error .error-content .error-message {
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-fail);
+}
+
+.trigger-error .error-content .error-detail {
+    margin: 0.25rem 0 0 0;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}
+
+/* -----------------------------------------------------------------------
+   Forms & Inputs
+   ----------------------------------------------------------------------- */
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 0.375rem;
+}
+
+.form-select,
+.form-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    font-family: inherit;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.form-select:focus,
+.form-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+/* -----------------------------------------------------------------------
+   Active Workflow Banner
+   ----------------------------------------------------------------------- */
+.active-workflow-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+
+.active-workflow-banner a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.active-workflow-banner a:hover {
+    text-decoration: underline;
+}
+
+/* -----------------------------------------------------------------------
+   Trace Panel
+   ----------------------------------------------------------------------- */
+.trace-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 1rem;
+}
+
+.trace-tab {
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+}
+
+.trace-tab:hover {
+    color: var(--color-text);
+}
+
+.trace-tab.active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+}
+
+.trace-entry {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 0.8125rem;
+    transition: background-color 0.1s;
+}
+
+.trace-entry:hover {
+    background-color: var(--color-bg);
+}
+
+.trace-entry.trace-error {
+    background-color: #fef2f2;
+}
+
+.trace-entry.trace-error:hover {
+    background-color: #fee2e2;
+}
+
+/* Failed trace table rows (red highlight) */
+.trace-row.trace-error {
+    background-color: #fef2f2;
+}
+
+.trace-row.trace-error:hover {
+    background-color: #fee2e2;
+}
+
+.trace-row.trace-error td {
+    color: var(--color-fail);
+}
+
+.trace-row.trace-error .trace-detail-btn {
+    color: var(--color-fail);
+    border-color: var(--color-fail);
+}
+
+.trace-row.trace-error .trace-detail-btn:hover {
+    background-color: #fee2e2;
+}
+
+/* Trace table base styles */
+.trace-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+}
+
+.trace-table th,
+.trace-table td {
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.trace-table th {
+    font-weight: 600;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    background-color: var(--color-bg);
+}
+
+.trace-row {
+    transition: background-color 0.1s;
+}
+
+.trace-row:hover {
+    background-color: var(--color-bg);
+}
+
+.trace-detail-btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    background: none;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.trace-detail-btn:hover {
+    background-color: #eff6ff;
+}
+
+/* -----------------------------------------------------------------------
+   Metadata Grid (app details)
+   ----------------------------------------------------------------------- */
+.metadata-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+}
+
+.metadata-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.metadata-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.metadata-value {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-text);
+    margin: 0;
+}
+
+/* -----------------------------------------------------------------------
+   Utility: Visually Hidden (accessibility)
+   ----------------------------------------------------------------------- */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* -----------------------------------------------------------------------
+   Workflow Detail Page
+   ----------------------------------------------------------------------- */
+.workflow-detail-section {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.workflow-header {
+    margin-bottom: 1.5rem;
+}
+
+.workflow-header-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.workflow-header-top h1 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.workflow-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}
+
+.workflow-meta strong {
+    color: var(--color-text);
+}
+
+.step-counter {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+    font-weight: 500;
+}
+
+.reports-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+}
+
+.report-link-card {
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-bg);
+}
+
+.report-link-card h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* -----------------------------------------------------------------------
+   Readiness Report Section
+   ----------------------------------------------------------------------- */
+.report-section {
+    padding: 1.25rem;
+}
+
+.report-section h3 {
+    margin: 0 0 1rem 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.report-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: var(--radius);
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.report-status-badge.status-pass {
+    background-color: #dcfce7;
+    color: var(--color-pass);
+}
+
+.report-status-badge.status-fail {
+    background-color: #fee2e2;
+    color: var(--color-fail);
+}
+
+.report-status-badge .status-icon {
+    font-size: 1.25rem;
+}
+
+.report-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}
+
+.report-meta strong {
+    color: var(--color-text);
+}
+
+.report-summary-counts {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.count-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.count-badge.count-pass {
+    background-color: #dcfce7;
+    color: var(--color-pass);
+}
+
+.count-badge.count-fail {
+    background-color: #fee2e2;
+    color: var(--color-fail);
+}
+
+.count-badge.count-warn {
+    background-color: #fef3c7;
+    color: var(--color-warn);
+}
+
+.report-checks-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    margin-bottom: 1.25rem;
+}
+
+.report-checks-table th,
+.report-checks-table td {
+    padding: 0.625rem 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.report-checks-table th {
+    font-weight: 600;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    background-color: var(--color-bg);
+}
+
+.check-row.check-fail {
+    background-color: #fef2f2;
+}
+
+.check-row.check-warn {
+    background-color: #fffbeb;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.status-badge.status-pass {
+    background-color: #dcfce7;
+    color: var(--color-pass);
+}
+
+.status-badge.status-fail,
+.status-badge.status-error {
+    background-color: #fee2e2;
+    color: var(--color-fail);
+}
+
+.status-badge.status-warn {
+    background-color: #fef3c7;
+    color: var(--color-warn);
+}
+
+.remediation-row td {
+    padding: 0.375rem 0.75rem 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.remediation-row details {
+    font-size: 0.8125rem;
+}
+
+.remediation-row summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+}
+
+.remediation-text {
+    margin: 0.375rem 0 0 0;
+    padding: 0.5rem 0.75rem;
+    background-color: #fef2f2;
+    border-left: 3px solid var(--color-fail);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    color: var(--color-text);
+}
+
+.check-warn .remediation-text {
+    background-color: #fffbeb;
+    border-left-color: var(--color-warn);
+}
+
+.report-summary {
+    padding: 0.75rem 1rem;
+    background-color: var(--color-bg);
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+}
+
+.report-summary p {
+    margin: 0;
+}
+
+.info-text {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    padding: 1rem;
+}
+
+.error-text {
+    font-size: 0.875rem;
+    padding: 0.75rem 1rem;
+}
+
+/* -----------------------------------------------------------------------
+   Validation Report — Category Grouping
+   ----------------------------------------------------------------------- */
+.validation-category {
+    margin-bottom: 1.5rem;
+}
+
+.validation-category:last-child {
+    margin-bottom: 1rem;
+}
+
+.validation-category-title {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-text);
+    padding-bottom: 0.375rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+
+/* -----------------------------------------------------------------------
+   Login Page
+   ----------------------------------------------------------------------- */
+.login-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - var(--nav-height) - 60px);
+    padding: 2rem 1rem;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 2rem;
+}
+
+.login-title {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-text);
+    text-align: center;
+}
+
+.login-subtitle {
+    margin: 0 0 1.5rem 0;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+.login-error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: var(--radius);
+    font-size: 0.8125rem;
+    color: var(--color-fail);
+    font-weight: 500;
+}
+
+.login-error-icon {
+    flex-shrink: 0;
+}
+
+.login-form .form-group {
+    margin-bottom: 1rem;
+}
+
+.login-form label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 0.375rem;
+}
+
+.login-form input[type="email"],
+.login-form input[type="password"] {
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.login-form input[type="email"]:focus,
+.login-form input[type="password"]:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.btn-login {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.75rem 1rem;
+}
+
+.login-hint {
+    margin-top: 1.5rem;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+.login-hint summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.credentials-table {
+    width: 100%;
+    margin-top: 0.5rem;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+}
+
+.credentials-table th,
+.credentials-table td {
+    padding: 0.375rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.credentials-table th {
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+/* -----------------------------------------------------------------------
+   Error Pages (403, 404, etc.)
+   ----------------------------------------------------------------------- */
+.error-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 1.5rem;
+    min-height: 50vh;
+}
+
+.error-page-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.error-page-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin: 0 0 0.75rem 0;
+}
+
+.error-page-detail {
+    font-size: 1rem;
+    color: var(--color-text-muted);
+    margin: 0 0 1.5rem 0;
+    max-width: 480px;
+}
+
+.error-page-suggestion {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+    margin-bottom: 1.5rem;
+}
+
+.error-page-suggestion-icon {
+    font-size: 1.125rem;
+}
+
+.error-page-retry-info {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    margin: 0 0 1.5rem 0;
+}
+
+.error-page-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+/* Inline error banner (for HTMX 403 responses) */
+.error-banner.error-403 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: var(--radius);
+    color: var(--color-fail);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.error-banner.error-403 .error-icon {
+    font-size: 1.125rem;
+    flex-shrink: 0;
+}
+
+.error-banner.error-403 .error-text {
+    flex: 1;
+}
+
+/* -----------------------------------------------------------------------
+   Data Table (History, etc.)
+   ----------------------------------------------------------------------- */
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+}
+
+.data-table th,
+.data-table td {
+    padding: 0.625rem 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.data-table th {
+    font-weight: 600;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    background-color: var(--color-bg);
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.clickable-row {
+    cursor: pointer;
+    transition: background-color 0.1s;
+}
+
+.clickable-row:hover {
+    background-color: var(--color-bg);
+}
+
+.clickable-row:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+}
+
+/* Workflow type badges */
+.workflow-type-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.workflow-type-failover {
+    background-color: #fee2e2;
+    color: var(--color-fail);
+}
+
+.workflow-type-failback {
+    background-color: #dbeafe;
+    color: var(--color-primary);
+}
+
+/* Status badges for workflow history */
+.status-badge.status-pending {
+    background-color: #f1f5f9;
+    color: var(--color-text-muted);
+}
+
+.status-badge.status-in_progress {
+    background-color: #dbeafe;
+    color: var(--color-primary);
+}
+
+.status-badge.status-completed {
+    background-color: #dcfce7;
+    color: var(--color-pass);
+}
+
+.status-badge.status-failed {
+    background-color: #fee2e2;
+    color: var(--color-fail);
+}
+
+.status-badge.status-cancelled {
+    background-color: #f1f5f9;
+    color: var(--color-text-muted);
+}
+
+/* Muted text helper */
+.text-muted {
+    color: var(--color-text-muted);
+}
+
+/* -----------------------------------------------------------------------
+   Request Timeout Message
+   ----------------------------------------------------------------------- */
+.timeout-message {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    margin-top: 0.75rem;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 3px solid var(--color-fail);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    animation: error-slide-in 0.25s ease-out;
+}
+
+.timeout-message-content {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.timeout-icon {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.timeout-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.timeout-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-fail);
+}
+
+.timeout-detail {
+    margin: 0.125rem 0 0 0;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}
+
+.btn-retry-timeout {
+    flex-shrink: 0;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.8125rem;
+}
+
+/* -----------------------------------------------------------------------
+   Error Fragment (HTMX partial error responses using ErrorResponse model)
+   ----------------------------------------------------------------------- */
+.error-fragment {
+    padding: 0;
+}
+
+.error-fragment-card {
+    padding: 1.25rem;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 4px solid var(--color-fail);
+    border-radius: var(--radius);
+    animation: error-slide-in 0.25s ease-out;
+}
+
+.error-fragment-header {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-bottom: 0.5rem;
+}
+
+.error-fragment-icon {
+    font-size: 1.375rem;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.error-fragment-title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-fail);
+}
+
+.error-fragment-detail {
+    margin: 0 0 0.75rem 0;
+    padding-left: 2rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+}
+
+.error-fragment-action {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background-color: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: var(--radius);
+    font-size: 0.8125rem;
+    color: #9a3412;
+    font-weight: 500;
+}
+
+.error-fragment-action-icon {
+    flex-shrink: 0;
+    font-size: 0.875rem;
+    line-height: 1;
+}
+
+.error-fragment-action-text {
+    flex: 1;
+}
+
+.error-fragment-retry-info {
+    margin: 0.625rem 0 0 0;
+    padding-left: 2rem;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    font-style: italic;
+}
+
+
+/* -----------------------------------------------------------------------
+   Onboarding Success & Error Partials
+   ----------------------------------------------------------------------- */
+
+/* Success banner */
+.onboarding-success {
+    margin-top: 1rem;
+}
+
+.success-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background-color: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: var(--radius);
+}
+
+.success-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    background-color: var(--color-pass);
+    color: #ffffff;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.success-content {
+    flex: 1;
+}
+
+.success-title {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #166534;
+}
+
+.success-message {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: #15803d;
+    line-height: 1.5;
+}
+
+/* Onboarding errors */
+.onboarding-errors {
+    margin-top: 1rem;
+}
+
+.onboarding-errors .error-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: var(--radius);
+    margin-bottom: 0.75rem;
+}
+
+.onboarding-errors .error-icon {
+    flex-shrink: 0;
+    font-size: 1.125rem;
+    line-height: 1;
+    color: var(--color-fail);
+}
+
+.onboarding-errors .error-content {
+    flex: 1;
+}
+
+.onboarding-errors .error-message {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #991b1b;
+}
+
+.field-errors-summary {
+    padding: 0.75rem 1rem;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: var(--radius);
+}
+
+.field-errors-heading {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #991b1b;
+}
+
+.field-errors-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+}
+
+.field-error-item {
+    font-size: 0.8125rem;
+    color: #7f1d1d;
+    line-height: 1.6;
+}
+
+/* Input error state — applied to fields with validation errors */
+input.input-error,
+select.input-error,
+textarea.input-error {
+    border-color: var(--color-fail);
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
+}

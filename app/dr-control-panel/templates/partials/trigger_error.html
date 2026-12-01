@@ -1,0 +1,38 @@
+<!-- Trigger error fragment — displayed via HTMX when workflow trigger fails -->
+<div class="trigger-error" role="alert" aria-live="assertive">
+    <div class="error-banner">
+        <span class="error-icon" aria-hidden="true">⚠️</span>
+        <div class="error-content">
+            <p class="error-message">{{ error_message }}</p>
+            {% if error_detail %}
+            <p class="error-detail">{{ error_detail }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <form
+        id="trigger-form"
+        hx-post="/workflows/trigger"
+        hx-target="#workflow-trigger"
+        hx-swap="innerHTML"
+        hx-indicator="#trigger-spinner"
+    >
+        <input type="hidden" name="app_id" value="{{ app_id }}">
+        <input type="hidden" name="workflow_type" value="{{ workflow_type }}">
+        <input type="hidden" name="target_region" value="{{ target_region }}">
+        <input type="hidden" name="triggered_by" value="{{ triggered_by }}">
+
+        <div class="form-group" style="margin-top: 1rem;">
+            <button
+                type="submit"
+                class="btn btn-primary"
+                aria-label="Retry triggering the DR workflow"
+            >
+                🔄 Retry
+            </button>
+            <span id="trigger-spinner" class="htmx-indicator" style="margin-left: 0.5rem; font-size: 0.8125rem; color: var(--color-text-muted);">
+                Triggering…
+            </span>
+        </div>
+    </form>
+</div>

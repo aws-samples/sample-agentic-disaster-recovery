@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Workflow History — DR Control Panel{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <h1>Workflow History</h1>
+
+    <!-- Application filter -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <h2 class="card-title">Filter</h2>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="history-app-filter">Application:</label>
+            <select
+                id="history-app-filter"
+                name="app_id"
+                class="form-select"
+                aria-label="Filter workflows by application"
+                onchange="filterByApp(this.value)"
+            >
+                <option value="">All Applications</option>
+                {% for app in applications %}
+                <option value="{{ app.app_id }}" {% if selected_app_id == app.app_id %}selected{% endif %}>
+                    {{ app.app_id }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <!-- Workflow history table -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Past Workflows</h2>
+        </div>
+
+        {% if workflows %}
+        <div class="table-responsive">
+            <table class="data-table" aria-label="Workflow history">
+                <thead>
+                    <tr>
+                        <th scope="col">Type</th>
+                        <th scope="col">Scenario</th>
+                        <th scope="col">Application</th>
+                        <th scope="col">Start Time</th>
+                        <th scope="col">End Time</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Approval</th>
+                        <th scope="col">Triggered By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for wf in workflows %}
+                    <tr class="clickable-row" onclick="window.location='/history/{{ wf.workflow_id }}'" role="link" tabindex="0" aria-label="View workflow {{ wf.workflow_id }}">
+                        <td>
+                            <span class="workflow-type-badge workflow-type-{{ wf.workflow_type }}">
+                                {{ wf.workflow_type | capitalize }}
+                            </span>
+                        </td>
+                        <td>{{ wf.scenario | replace('_', ' ') | title }}</td>
+                        <td>{{ wf.app_id }}</td>
+                        <td>
+                            {% if wf.created_at %}
+                                {{ wf.created_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if wf.completed_at %}
+                                {{ wf.completed_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ wf.status }}">
+                                {% if wf.status == 'done' %}Completed
+                                {% elif wf.status == 'running' %}In Progress
+                                {% elif wf.status == 'awaiting_approval' %}Awaiting Approval
+                                {% elif wf.status == 'aborted' %}Aborted
+                                {% else %}{{ wf.status | replace('_', ' ') | capitalize }}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            {% if wf.status == 'awaiting_approval' %}
+                            <span class="badge badge-warn">🔒 Pending</span>
+                            {% elif wf.status == 'done' %}
+                            <span class="badge badge-pass">✓ Completed</span>
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ wf.triggered_by }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination controls -->
+        {% if next_cursor %}
+        <nav class="pagination-controls" aria-label="Workflow history pagination" style="padding: 1rem; border-top: 1px solid var(--color-border, #e2e8f0); display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem;">
+            <span class="pagination-info" style="color: var(--color-text-muted, #64748b); font-size: 0.875rem;">
+                Showing {{ workflows | length }} workflows per page
+            </span>
+            <a
+                href="/history?{% if selected_app_id %}app_id={{ selected_app_id }}&{% endif %}cursor={{ next_cursor }}"
+                class="btn btn-secondary pagination-next"
+                aria-label="Load next page of workflows"
+            >
+                Next Page &rarr;
+            </a>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <p class="placeholder-text" style="color: var(--color-text-muted); padding: 1rem;">
+            {% if selected_app_id %}
+                No workflow history found for <strong>{{ selected_app_id }}</strong>.
+            {% else %}
+                No workflow history found. Workflows will appear here after they are triggered.
+            {% endif %}
+        </p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+function filterByApp(appId) {
+    if (appId) {
+        window.location.href = '/history?app_id=' + encodeURIComponent(appId);
+    } else {
+        window.location.href = '/history';
+    }
+}
+
+// Allow keyboard navigation on clickable rows
+document.querySelectorAll('.clickable-row').forEach(function(row) {
+    row.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            row.click();
+        }
+    });
+});
+</script>
+{% endblock %}

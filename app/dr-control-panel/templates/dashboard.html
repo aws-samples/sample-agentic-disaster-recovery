@@ -1,0 +1,87 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard — DR Control Panel{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <h1>Disaster Recovery Dashboard</h1>
+
+    <!-- Active workflow banner (shown when user has an in-progress workflow) -->
+    {% if active_workflow %}
+    <div class="active-workflow-banner" role="alert">
+        <span>⚡</span>
+        <span>Active workflow in progress:</span>
+        <a href="/workflows/{{ active_workflow.workflow_id }}">
+            {{ active_workflow.workflow_type | capitalize }} — {{ active_workflow.app_id }}
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Application selection -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <h2 class="card-title">Application Selection</h2>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="app-select">Select Application:</label>
+            <select
+                id="app-select"
+                name="app_id"
+                class="form-select"
+                hx-get="/app/{value}/metadata"
+                hx-target="#app-metadata"
+                hx-trigger="change"
+                hx-swap="innerHTML"
+                aria-label="Select an application to manage"
+            >
+                <option value="">— Choose an application —</option>
+                {% for app in applications %}
+                <option value="{{ app.app_id }}">{{ app.app_id }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <!-- Application metadata display area (populated via HTMX) -->
+    <div id="app-metadata" class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <h2 class="card-title">Application Details</h2>
+        </div>
+        <p class="placeholder-text" style="color: var(--color-text-muted);">
+            Select an application above to view its DR configuration.
+        </p>
+    </div>
+
+    <!-- Workflow trigger target (used by HTMX responses) -->
+    <div id="workflow-trigger"></div>
+</section>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+(function() {
+    var appSelect = document.getElementById('app-select');
+
+    // Intercept HTMX config request to dynamically set the URL based on selected app
+    document.body.addEventListener('htmx:configRequest', function(evt) {
+        if (evt.detail.elt === appSelect) {
+            var appId = appSelect.value;
+            if (appId) {
+                evt.detail.path = '/app/' + encodeURIComponent(appId) + '/metadata';
+            } else {
+                // Cancel the request if no app is selected
+                evt.preventDefault();
+                resetMetadata();
+            }
+        }
+    });
+
+    function resetMetadata() {
+        var metadataDiv = document.getElementById('app-metadata');
+        metadataDiv.innerHTML = '<div class="card-header"><h2 class="card-title">Application Details</h2></div>' +
+            '<p class="placeholder-text" style="color: var(--color-text-muted);">Select an application above to view its DR configuration.</p>';
+    }
+})();
+</script>
+{% endblock %}

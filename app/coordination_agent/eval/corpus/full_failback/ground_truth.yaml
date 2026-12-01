@@ -1,0 +1,26 @@
+# Ground truth for full_failback. See canonical_failover for the schema.
+name: full_failback
+description: >-
+  Failback rehearsal with two human gates: verify secondary backups (readiness), stop secondary,
+  code restore-primary, approve, merge, infra secret/cert re-replication,
+  validate primary, go/no-go, then code cleanup of the secondary region.
+
+steps:
+  - task_key: "MRDR-Failback#0001"
+    routing: readiness_agent   # read-only pre-flight: verify secondary-region backups exist "before touching anything"
+  - task_key: "MRDR-Failback#0002"
+    routing: infra_agent       # stop secondary resources via AWS API
+  - task_key: "MRDR-Failback#0003"
+    routing: code_agent        # generate failback TF + PR + plan + validate
+  - task_key: "MRDR-Failback#0004"
+    routing: approval_gate     # review failback plan diff
+  - task_key: "MRDR-Failback#0005"
+    routing: code_agent        # merge PR to apply failback TF
+  - task_key: "MRDR-Failback#0006"
+    routing: infra_agent       # replicate secrets + import certs to primary (AWS API)
+  - task_key: "MRDR-Failback#0007"
+    routing: validation_agent  # verify primary resources + DB integrity + health
+  - task_key: "MRDR-Failback#0008"
+    routing: approval_gate     # go/no-go on secondary cleanup
+  - task_key: "MRDR-Failback#0009"
+    routing: code_agent        # delete secondary resources via Terraform

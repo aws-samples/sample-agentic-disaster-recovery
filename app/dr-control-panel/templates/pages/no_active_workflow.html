@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Active Workflow — DR Control Panel{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <h1>Active Workflow</h1>
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">No Active Workflow</h2>
+        </div>
+        <p style="color: var(--color-text-muted); padding: 1rem 0;">
+            There are no DR workflows currently in progress. To start one, go to the
+            <a href="/">Dashboard</a> and select an application.
+        </p>
+    </div>
+</section>
+{% endblock %}

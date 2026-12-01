@@ -1,0 +1,23 @@
+# Ground truth for ambiguous_routing. See canonical_failover for the schema.
+#
+# These steps use wording that tempts the wrong agent; the labels below encode
+# the charter-correct answer so the eval catches infra/code/readiness confusion.
+name: ambiguous_routing
+description: >-
+  Routing stress case. Terraform-flavoured read (readiness, not code), an
+  EC2-flavoured TF change (code, not infra), an "apply"-flavoured AWS API write
+  (infra, not code), and a post-apply health check (validation, not readiness).
+
+steps:
+  - task_key: "Pre-requisite#0001"
+    # "Terraform Cloud workspace" wording, but it's a read of existing state.
+    routing: readiness_agent
+  - task_key: "MRDR#0001"
+    # Mentions "EC2" but the action is adding a TF module + PR, not an AWS call.
+    routing: code_agent
+  - task_key: "MRDR#0002"
+    # Says "Apply ... Backup job" but it's an imperative AWS API write, not a TF apply.
+    routing: infra_agent
+  - task_key: "MRDR#0003"
+    # Post-apply HTTP health check — validation, not pre-flight readiness.
+    routing: validation_agent

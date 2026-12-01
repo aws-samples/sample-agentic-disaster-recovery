@@ -1,0 +1,26 @@
+<!-- Error fragment — rendered from ErrorResponse model for HTMX partial responses -->
+<div class="error-fragment" role="alert" aria-live="assertive">
+    <div class="error-fragment-card">
+        <div class="error-fragment-header">
+            <span class="error-fragment-icon" aria-hidden="true">
+                {% if status_code == 403 %}🔒{% elif status_code == 404 %}🔍{% elif status_code == 502 or status_code == 503 %}🔌{% elif status_code == 504 %}⏱️{% else %}⚠️{% endif %}
+            </span>
+            <h3 class="error-fragment-title">{{ error.message }}</h3>
+        </div>
+
+        {% if error.detail %}
+        <p class="error-fragment-detail">{{ error.detail }}</p>
+        {% endif %}
+
+        <div class="error-fragment-action">
+            <span class="error-fragment-action-icon" aria-hidden="true">💡</span>
+            <span class="error-fragment-action-text">{{ error.suggested_action }}</span>
+        </div>
+
+        {% if error.retry_after %}
+        <p class="error-fragment-retry-info">
+            Auto-retry available in {{ error.retry_after }} seconds.
+        </p>
+        {% endif %}
+    </div>
+</div>

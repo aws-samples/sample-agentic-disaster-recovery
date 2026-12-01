@@ -1,0 +1,133 @@
+#!/bin/bash
+set -euo pipefail
+
+# --- Install dependencies ---
+dnf install -y python3.11 python3.11-pip lustre-client
+pip3.11 install psycopg2-binary flask boto3
+
+# --- Mount FSx Lustre ---
+mkdir -p /mnt/fsx
+mount -t lustre ${fsx_dns_name}@tcp:/${fsx_mount_name} /mnt/fsx
+echo "${fsx_dns_name}@tcp:/${fsx_mount_name} /mnt/fsx lustre defaults,noatime,flock,_netdev 0 0" >> /etc/fstab
+
+# --- Seed DB (only on first instance) ---
+%{ if seed_db }
+cat > /tmp/seed.py << 'SEEDEOF'
+import json, boto3, psycopg2
+
+secret = json.loads(boto3.client("secretsmanager", region_name="${aws_region}").get_secret_value(SecretId="${db_secret_arn}")["SecretString"])
+conn = psycopg2.connect(host=secret["host"], port=secret["port"], dbname=secret["dbname"], user=secret["username"], password=secret["password"])
+conn.autocommit = True
+cur = conn.cursor()
+cur.execute("""
+CREATE TABLE IF NOT EXISTS sample_records (
+    id SERIAL PRIMARY KEY,
+    record_number VARCHAR(20) UNIQUE NOT NULL,
+    owner_name VARCHAR(100) NOT NULL,
+    category VARCHAR(30) NOT NULL,
+    amount NUMERIC(10,2) NOT NULL,
+    status VARCHAR(10) DEFAULT 'active',
+    created_at TIMESTAMP DEFAULT now()
+);
+INSERT INTO sample_records (record_number, owner_name, category, amount, status) VALUES
+    ('REC-001', 'Sample User One',   'category-a', 1200.00, 'active'),
+    ('REC-002', 'Sample User Two',   'category-b', 2400.00, 'active'),
+    ('REC-003', 'Sample User Three', 'category-c', 3600.00, 'active'),
+    ('REC-004', 'Sample User Four',  'category-a',  980.00, 'inactive'),
+    ('REC-005', 'Sample User Five',  'category-d', 1800.00, 'active')
+ON CONFLICT (record_number) DO NOTHING;
+""")
+cur.close(); conn.close()
+print("DB seeded")
+SEEDEOF
+python3.11 /tmp/seed.py
+%{ endif }
+
+# --- Write initial FSx data ---
+mkdir -p /mnt/fsx/mock-app
+echo '{"status":"initialized","instance":"'$(ec2-metadata -i | cut -d' ' -f2)'","timestamp":"'$(date -u +%FT%TZ)'"}' > /mnt/fsx/mock-app/status.json
+
+# --- Python app ---
+cat > /opt/app.py << 'APPEOF'
+import json, os, socket, datetime, boto3, psycopg2
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+REGION = "${aws_region}"
+SECRET_ARN = "${db_secret_arn}"
+FSX_PATH = "/mnt/fsx/mock-app"
+HOSTNAME = socket.gethostname()
+
+def get_db():
+    secret = json.loads(boto3.client("secretsmanager", region_name=REGION).get_secret_value(SecretId=SECRET_ARN)["SecretString"])
+    return psycopg2.connect(host=secret["host"], port=secret["port"], dbname=secret["dbname"], user=secret["username"], password=secret["password"])
+
+@app.route("/health")
+def health():
+    return jsonify(status="ok", host=HOSTNAME)
+
+@app.route("/records")
+def list_records():
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT id, record_number, owner_name, category, amount, status FROM sample_records ORDER BY id")
+    rows = [dict(zip(["id","record_number","owner_name","category","amount","status"], r)) for r in cur.fetchall()]
+    for r in rows:
+        r["amount"] = float(r["amount"])
+    cur.close(); conn.close()
+    return jsonify(records=rows)
+
+@app.route("/records", methods=["POST"])
+def create_record():
+    d = request.json
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("INSERT INTO sample_records (record_number, owner_name, category, amount) VALUES (%s,%s,%s,%s) RETURNING id",
+                (d["record_number"], d["owner_name"], d["category"], d["amount"]))
+    conn.commit()
+    new_id = cur.fetchone()[0]
+    cur.close(); conn.close()
+    return jsonify(id=new_id), 201
+
+@app.route("/files")
+def list_files():
+    files = []
+    for f in os.listdir(FSX_PATH):
+        fp = os.path.join(FSX_PATH, f)
+        files.append({"name": f, "size": os.path.getsize(fp)})
+    return jsonify(files=files)
+
+@app.route("/files/<name>")
+def read_file(name):
+    try:
+        return open(os.path.join(FSX_PATH, name)).read(), 200, {"Content-Type": "application/json"}
+    except FileNotFoundError:
+        return jsonify(error="not found"), 404
+
+@app.route("/files/<name>", methods=["PUT"])
+def write_file(name):
+    with open(os.path.join(FSX_PATH, name), "w") as f:
+        json.dump(request.json, f)
+    return jsonify(ok=True), 201
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=8080)
+APPEOF
+
+# --- Run as systemd service ---
+cat > /etc/systemd/system/mockapp.service << 'SVCEOF'
+[Unit]
+Description=Mock App
+After=network.target remote-fs.target
+
+[Service]
+ExecStart=/usr/bin/python3.11 /opt/app.py
+Restart=always
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
+SVCEOF
+
+systemctl daemon-reload
+systemctl enable --now mockapp

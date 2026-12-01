@@ -1,0 +1,50 @@
+# Example Terraform variables for the Agentic Disaster Recovery platform.
+#
+# Copy to `var.tfvars` and fill in, or just run `./deploy.sh` which generates
+# `var.tfvars` interactively on first run. `var.tfvars` is gitignored.
+
+# --- Core (required) ------------------------------------------------------------------
+target_region = "eu-central-1"
+project_name  = "agenticdr"
+
+# --- Code Agent git access ------------------------------------------------------------
+git_provider = "gitlab" # github | ado | gitlab
+git_token    = "REPLACE_ME"
+
+# Provider-specific (fill in the one matching git_provider):
+github_owner    = ""
+ado_org         = ""
+ado_project     = ""
+gitlab_base_url = "https://gitlab.example.com"
+
+# --- Terraform Cloud (readiness/code agents; optional) --------------------------------
+tfc_token = "placeholder-not-configured"
+
+# --- Behaviour toggles ----------------------------------------------------------------
+infra_writes_enabled = "false" # infra agent write ops (false = approval-only)
+dry_run              = "false" # skip sub-agent calls, mark tasks skipped
+
+# --- Control Panel UI (F06) — optional ------------------------------------------------
+# Set cp_enabled = true to deploy the ECS Fargate + ALB + ECR UI stack.
+# Requires an existing VPC with public + private subnets and an ACM certificate.
+# Login is via Cognito (ALB authenticate-cognito); provision operators with
+# scripts/register_cognito_user.sh after apply (self-registration is disabled).
+cp_enabled = false
+
+# cp_vpc_id             = "vpc-xxxxxxxx"
+# cp_vpc_cidr           = "10.0.0.0/16"
+# cp_public_subnet_ids  = ["subnet-aaa", "subnet-bbb"]
+# cp_private_subnet_ids = ["subnet-ccc", "subnet-ddd"]
+# cp_certificate_arn    = "arn:aws:acm:eu-central-1:123456789012:certificate/xxxx"
+#
+# REQUIRED when cp_enabled = true (no default): restrict who can reach the ALB.
+# Use your operator network/VPN, not 0.0.0.0/0 — Cognito auth applies on top but
+# defense-in-depth matters for a tool that triggers destructive DR operations.
+# cp_allowed_cidrs      = ["203.0.113.0/24"]
+#
+# cp_cognito_domain_prefix = "acme-dr-cp"  # globally-unique; defaults to "<project_name>-dr-cp"
+# cp_base_url              = "https://dr.example.com"  # set when fronting the ALB with a custom domain
+# cp_create_network        = false  # test/demo: true = create a VPC+subnets+NAT for the UI instead of BYO
+# cp_desired_count      = 1          # safe to scale >1: auth is stateless (ALB + Cognito signed header)
+# cp_listener_protocol  = "HTTPS"   # "HTTP" is local/test only: no ALB auth, app gates fail-closed
+# cp_assign_public_ip   = false     # true = run tasks in public subnets without a NAT gateway

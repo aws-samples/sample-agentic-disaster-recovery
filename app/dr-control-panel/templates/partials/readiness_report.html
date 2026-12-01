@@ -1,0 +1,70 @@
+<!-- Readiness Report Fragment — loaded via HTMX when readiness step completes -->
+<div id="readiness-report" class="report-section">
+    <h3>Readiness Report</h3>
+
+    <!-- Overall status badge -->
+    <div class="report-status-badge status-{{ report.status | lower }}">
+        {% if report.status == "PASS" %}
+            <span class="status-icon">&#10003;</span>
+        {% else %}
+            <span class="status-icon">&#10007;</span>
+        {% endif %}
+        <span class="status-label">{{ report.status }}</span>
+    </div>
+
+    <!-- Report metadata -->
+    <div class="report-meta">
+        <span><strong>Application:</strong> {{ report.app_id }}</span>
+        <span><strong>Primary Region:</strong> {{ report.primary_region }}</span>
+        <span><strong>DR Region:</strong> {{ report.dr_region }}</span>
+        <span><strong>Timestamp:</strong> {{ report.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC') }}</span>
+    </div>
+
+    <!-- Summary counts -->
+    <div class="report-summary-counts">
+        <span class="count-badge count-pass">{{ pass_count }} Passed</span>
+        <span class="count-badge count-fail">{{ fail_count }} Failed</span>
+        <span class="count-badge count-warn">{{ warn_count }} Warnings</span>
+    </div>
+
+    <!-- Checks table -->
+    <table class="report-checks-table" role="table" aria-label="Readiness checks">
+        <thead>
+            <tr>
+                <th scope="col">Check</th>
+                <th scope="col">Service</th>
+                <th scope="col">Status</th>
+                <th scope="col">Detail</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for check in report.checks %}
+            <tr class="check-row check-{{ check.status | lower }}">
+                <td>{{ check.name }}</td>
+                <td>{{ check.service }}</td>
+                <td>
+                    <span class="status-badge status-{{ check.status | lower }}" aria-label="{{ check.status }}">
+                        {{ check.status }}
+                    </span>
+                </td>
+                <td>{{ check.detail }}</td>
+            </tr>
+            {% if check.status in ["FAIL", "WARN"] and check.remediation %}
+            <tr class="remediation-row">
+                <td colspan="4">
+                    <details>
+                        <summary>Remediation</summary>
+                        <p class="remediation-text">{{ check.remediation }}</p>
+                    </details>
+                </td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Summary text -->
+    <div class="report-summary">
+        <p><strong>Summary:</strong> {{ report.summary }}</p>
+    </div>
+</div>
